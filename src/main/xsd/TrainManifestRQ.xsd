@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XML Spy v4.3 U (http://www.xmlspy.com) by Sunil (National Railroad Passenger Corp) -->
+<xs:schema targetNamespace="http://www.amtrak.com/schema/2009/01/01" 
+           xmlns:xs="http://www.w3.org/2001/XMLSchema" 
+           xmlns:ct="http://www.amtrak.com/schema/2006/01/01" 
+           xmlns:ota="http://www.opentravel.org/OTA/2003/05" 
+           xmlns="http://www.amtrak.com/schema/2009/01/01" elementFormDefault="qualified" version="1.000">
+	<xs:import namespace="http://www.opentravel.org/OTA/2003/05" schemaLocation="OTA_RailCommonTypes.xsd"/>
+	<xs:import namespace="http://www.amtrak.com/schema/2006/01/01" schemaLocation="CommonTypes.xsd"/>
+	<xs:element name="TrainManifestRQ">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="POS" type="ota:POS_Type">
+					<xs:annotation>
+						<xs:documentation>Point of Sale Identification.  Identification number of the vendor that has made the rail availability request and agency number assigned by IATA, ARC, ESRP or TID. </xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:choice>
+					<xs:element name="CrewManifest">
+						<xs:complexType>
+							<xs:attribute name="TrainNumber" type="ota:StringLength1to8" use="required"/>
+							<xs:attribute name="ScheduleDate" type="xs:date" use="required"/>
+							<xs:attribute name="CrewType" type="ct:TrainCrewType" use="required"/>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="PassengerManifest"/>
+				</xs:choice>
+				<xs:element ref="ota:TPA_Extensions" minOccurs="0"/>
+			</xs:sequence>
+			<xs:attributeGroup ref="ota:OTA_PayloadStdAttributes"/>
+		</xs:complexType>
+	</xs:element>
+</xs:schema>

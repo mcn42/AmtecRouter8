@@ -1,0 +1,686 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 
+***********************************************************************************
+   AmtrakConfiguration.xsd
+   
+   This file contains schema definitions for Configuring the router.
+   It controls what type of router is started (Arrow, RDT, NJTin, NJTout, etc..)
+   and how it connects to internal and outside systems.
+   
+    Modification History:
+    12/20/2017 SPR-U592 BB Added NJT timeout element for an Idle timer
+                           Also added this comment header
+    02/21/2017 SPR-U671 BB Added 2nd njt timeout variable.
+    
+***********************************************************************************
+-->
+<xs:schema elementFormDefault="qualified" jxb:version="2.0"
+	xmlns:t="http://amtrak.com/AmtrakConfiguration"
+	xmlns="http://amtrak.com/AmtrakConfiguration" targetNamespace="http://amtrak.com/AmtrakConfiguration"
+	xmlns:jxb="http://java.sun.com/xml/ns/jaxb"
+	xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+	<xs:element name="Connections">
+		<xs:annotation>
+			<xs:appinfo>
+				<jxb:bindings xmlns:jxb="http://java.sun.com/xml/ns/jaxb"
+					xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+					<jxb:globalBindings generateValueClass="false">
+						<jxb:javaType name="java.util.Calendar" xmlType="xs:dateTime" parseMethod="javax.xml.bind.DatatypeConverter.parseDateTime" printMethod="javax.xml.bind.DatatypeConverter.printDateTime" />
+						<jxb:javaType name="java.util.Calendar" xmlType="xs:date" parseMethod="javax.xml.bind.DatatypeConverter.parseDate" printMethod="javax.xml.bind.DatatypeConverter.printDate" />
+						<jxb:javaType name="java.util.Calendar" xmlType="xs:time" parseMethod="javax.xml.bind.DatatypeConverter.parseTime" printMethod="javax.xml.bind.DatatypeConverter.printTime" />
+					</jxb:globalBindings>
+				</jxb:bindings>
+			</xs:appinfo>
+
+			<xs:documentation>Arrow Configuration data file.
+			</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="Host" type="HostGroup" maxOccurs="unbounded">
+					<xs:annotation>
+						<xs:appinfo>
+							<jxb:property collectionType="indexed" />
+						</xs:appinfo>
+					</xs:annotation>
+				</xs:element>
+				<xs:element name="Group" maxOccurs="unbounded">
+					<xs:annotation>
+						<xs:appinfo>
+							<jxb:property collectionType="indexed" />
+						</xs:appinfo>
+					</xs:annotation>
+					<xs:complexType>
+						<xs:complexContent>
+							<xs:extension base="Group" />
+						</xs:complexContent>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="NJT2Configurations">
+					<xs:annotation>
+						<xs:documentation>NJT2 Configurations data file.
+						</xs:documentation>
+					</xs:annotation>
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="Host" type="HostNJT2Config" maxOccurs="unbounded">
+								<xs:annotation>
+									<xs:appinfo>
+										<jxb:property collectionType="indexed" />
+									</xs:appinfo>
+								</xs:annotation>
+							</xs:element>
+							<xs:element name="NJT2Config" maxOccurs="unbounded">
+								<xs:annotation>
+									<xs:appinfo>
+										<jxb:property collectionType="indexed" />
+									</xs:appinfo>
+								</xs:annotation>
+								<xs:complexType>
+									<xs:complexContent>
+										<xs:extension base="NJT2Config" />
+									</xs:complexContent>
+								</xs:complexType>
+							</xs:element>
+							<!-- Group -->
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<!-- Group -->
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<!-- Connections -->
+	<xs:element name="ArrowConfiguration">
+		<xs:annotation>
+			<xs:documentation>Arrow Configuration data file.
+			</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="RetryableErrors" type="xs:string" minOccurs="0" maxOccurs="unbounded">
+					<xs:annotation>
+						<xs:documentation>Retryable error codes
+						</xs:documentation>
+						<xs:appinfo>
+							<jxb:property collectionType="indexed" />
+						</xs:appinfo>
+					</xs:annotation>
+				</xs:element>
+				<xs:element name="AllowedErrors" type="xs:string" minOccurs="0" maxOccurs="unbounded">
+					<xs:annotation>
+						<xs:documentation>Allowed error codes</xs:documentation>
+						<xs:appinfo>
+							<jxb:property collectionType="indexed" />
+						</xs:appinfo>
+					</xs:annotation>
+				</xs:element>
+				<xs:element name="ScheduledOutage" minOccurs="0" maxOccurs="unbounded">
+					<xs:annotation>
+						<xs:documentation>List of scheduled outages for the XAAPI
+							server.</xs:documentation>
+					</xs:annotation>
+					<xs:complexType>
+						<xs:attribute name="Day" use="required">
+							<xs:simpleType>
+								<xs:restriction base="xs:string">
+									<xs:enumeration value="Monday" />
+									<xs:enumeration value="Tuesday" />
+									<xs:enumeration value="Wednesday" />
+									<xs:enumeration value="Thursday" />
+									<xs:enumeration value="Friday" />
+									<xs:enumeration value="Saturday" />
+									<xs:enumeration value="Sunday" />
+								</xs:restriction>
+							</xs:simpleType>
+						</xs:attribute>
+						<xs:attribute name="Start" type="xs:time" use="required" />
+						<xs:attribute name="End" type="xs:time" use="required" />
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="OSLocation" type="OSLocation" maxOccurs="unbounded">
+					<xs:annotation>
+						<xs:documentation>List of OS Locations</xs:documentation>
+						<xs:appinfo>
+							<jxb:property collectionType="indexed" />
+						</xs:appinfo>
+					</xs:annotation>
+				</xs:element>
+				<xs:element name="ArrowRRCompany" minOccurs="0" maxOccurs="unbounded">
+					<xs:annotation>
+						<xs:documentation>List of valid RRCompanies</xs:documentation>
+						<xs:appinfo>
+							<jxb:property collectionType="indexed" />
+						</xs:appinfo>
+					</xs:annotation>
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="Trains" type="xs:string" minOccurs="0" maxOccurs="unbounded">
+								<xs:annotation>
+									<xs:appinfo>
+										<jxb:property collectionType="indexed" />
+									</xs:appinfo>
+									<xs:documentation>List of valid trains for rr co (all trains if missing)
+									</xs:documentation>
+								</xs:annotation>
+							</xs:element>
+						</xs:sequence>
+						<xs:attribute name="Name" type="xs:string" use="required" />
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="Territory" maxOccurs="unbounded">
+					<xs:annotation>
+						<xs:appinfo>
+							<jxb:property collectionType="indexed" />
+						</xs:appinfo>
+					</xs:annotation>
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="OriginDestination" type="OriginDestination" maxOccurs="unbounded">
+								<xs:annotation>
+									<xs:appinfo>
+										<jxb:property collectionType="indexed" />
+									</xs:appinfo>
+									<xs:documentation>List of valid OriginDestination pairs
+									</xs:documentation>
+								</xs:annotation>
+							</xs:element>
+						</xs:sequence>
+						<xs:attribute name="Name" type="xs:string" use="required" />
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="EngineType" type="xs:string" maxOccurs="unbounded">
+					<xs:annotation>
+						<xs:documentation>List of the Arrow Equpment codes for
+							engines.</xs:documentation>
+						<xs:appinfo>
+							<jxb:property collectionType="indexed" />
+						</xs:appinfo>
+					</xs:annotation>
+				</xs:element>
+				<xs:element name="CabCarType" type="xs:string" maxOccurs="unbounded">
+					<xs:annotation>
+						<xs:documentation>List of Arrow equipment codes for cab cars.
+						</xs:documentation>
+						<xs:appinfo>
+							<jxb:property collectionType="indexed" />
+						</xs:appinfo>
+					</xs:annotation>
+				</xs:element>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="CETCConfiguration">
+		<xs:annotation>
+			<xs:documentation>CETC Configuration data</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="HostAddress" type="xs:string">
+					<xs:annotation>
+						<xs:documentation>Host address (dotted)</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element name="Port" type="xs:int">
+					<xs:annotation>
+						<xs:documentation>Host port number</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="LMSConfiguration">
+		<xs:annotation>
+			<xs:documentation>LMS Configuration data</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="RRCompanies" type="xs:string" minOccurs="0" maxOccurs="unbounded">
+					<xs:annotation>
+						<xs:documentation>List of valid RRCompanies</xs:documentation>
+						<xs:appinfo>
+							<jxb:property collectionType="indexed" />
+						</xs:appinfo>
+					</xs:annotation>
+				</xs:element>
+				<xs:element name="Territory" maxOccurs="unbounded">
+					<xs:annotation>
+						<xs:appinfo>
+							<jxb:property collectionType="indexed" />
+						</xs:appinfo>
+					</xs:annotation>
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="OriginDestination" type="OriginDestination" maxOccurs="unbounded">
+								<xs:annotation>
+									<xs:appinfo>
+										<jxb:property collectionType="indexed" />
+									</xs:appinfo>
+									<xs:documentation>List of valid origination / termination
+										codes.</xs:documentation>
+								</xs:annotation>
+							</xs:element>
+						</xs:sequence>
+						<xs:attribute name="Name" type="xs:string" use="required" />
+					</xs:complexType>
+				</xs:element>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="PSCCConfiguration">
+		<xs:annotation>
+			<xs:documentation>PSCC Configuration data. Contains the train
+				date adjustment information for ATS</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="RDTKeepTrains" type="xs:int">
+					<xs:annotation>
+						<xs:documentation>Number of days to keep the trains in the
+							RDT database</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element name="ATSTrainDateAdjust" type="ATSTrainDateAdjust" minOccurs="0" maxOccurs="unbounded">
+					<xs:annotation>
+						<xs:documentation>List of adjustments for scheduled run dates.
+						</xs:documentation>
+						<xs:appinfo>
+							<jxb:property collectionType="indexed" />
+						</xs:appinfo>
+					</xs:annotation>
+				</xs:element>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="NJTConfiguration">
+		<xs:annotation>
+			<xs:documentation>NJT Configuration file. Contains the
+				interlockings to send.</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="Interlocking" maxOccurs="unbounded">
+					<xs:complexType>
+						<xs:attribute name="Name" type="xs:string" use="required" />
+					</xs:complexType>
+				</xs:element>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="TimetableConfiguration">
+		<xs:annotation>
+			<xs:documentation>Configuration information for parsing
+				timetables.</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="Locations" maxOccurs="unbounded">
+					<xs:complexType>
+						<xs:attribute name="ScheduleId" type="xs:string" use="required" />
+						<xs:attribute name="OSName" type="xs:string" use="required" />
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="OffTerritoryLocations" maxOccurs="unbounded">
+					<xs:complexType>
+						<xs:attribute name="ScheduleId" type="xs:string" use="required" />
+					</xs:complexType>
+				</xs:element>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:complexType name="OriginDestination">
+		<xs:annotation>
+			<xs:documentation>Specifies an origin and desitination,
+				along with the direction.</xs:documentation>
+		</xs:annotation>
+		<xs:attribute name="Origin" type="xs:string" use="required" />
+		<xs:attribute name="Destination" type="xs:string" use="required" />
+		<!--
+			Direction removed, no longer needed. <xs:attribute name="Direction" use="required"> <xs:simpleType> <xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="NORTH"/> <xs:enumeration value="SOUTH"/>
+			<xs:enumeration value="EAST"/> <xs:enumeration value="WEST"/>
+			</xs:restriction> </xs:simpleType> </xs:attribute>
+		-->
+	</xs:complexType>
+	<xs:complexType name="Database">
+		<xs:annotation>
+			<xs:documentation>Database parameters</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="Driver" type="xs:string">
+				<xs:annotation>
+					<xs:documentation>JDBC Driver for connecting to the database.
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="DBURL" type="xs:string">
+				<xs:annotation>
+					<xs:documentation>URL for connecting to the database
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="DBName" type="xs:string">
+				<xs:annotation>
+					<xs:documentation>Database Name</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="User" type="xs:string">
+				<xs:annotation>
+					<xs:documentation>User Name</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Password" type="xs:string">
+				<xs:annotation>
+					<xs:documentation>Password</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="URLText" type="xs:string" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Additional text for the URL connection
+						used by JDBC</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Timeout" type="xs:int">
+				<xs:annotation>
+					<xs:documentation>Tuneiyt (seconds) to wait for a database
+						operation to complete.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="StoredProcedures" minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:appinfo>
+						<jxb:property collectionType="indexed" />
+					</xs:appinfo>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:attribute name="LogicalName" type="xs:string" use="required" />
+					<xs:attribute name="Name" type="xs:string" use="required" />
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="OSLocation">
+		<xs:annotation>
+			<xs:documentation>OS translation entries. Contains the control
+				system's OS name (Name attribute), the Arrow system equivalent
+				(ArrowCode attribute), t a flag indicating whether or not Arrow
+				should be updated, and an offset to adjust the OS time.
+			</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="ArrowOffset" type="ArrowOffset" minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:appinfo>
+						<jxb:property collectionType="indexed" />
+					</xs:appinfo>
+				</xs:annotation>
+			</xs:element>
+			<!--
+				<xs:element name="Name" type="xs:string" minOccurs="1" maxOccurs="1" /> <xs:element name="ArrowCode" type="xs:string" /> <xs:element name="UpdateArrow" type="xs:boolean" />
+			-->
+			<xs:element name="Train" minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>List of trains that will be specially handled at this location.</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:attribute name="Name" type="xs:string" use="required" />
+					<xs:attribute name="Include" type="xs:boolean" use="optional" default="true" />
+					<xs:attribute name="Reverse" type="xs:boolean" use="optional" default="false" />
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+		<xs:attribute name="Name" type="xs:string" use="required" />
+		<xs:attribute name="Territory" type="xs:string" use="required" />
+		<xs:attribute name="ArrowCode" type="xs:string" />
+		<xs:attribute name="UpdateArrow" type="xs:boolean" default="true" />
+		<!-- TimeZone is used for exceptional cases; no need to specify CST for CND Locations -->
+		<!-- Time Zone ref: https://docs.oracle.com/cd/E72987_01/wcs/tag-ref/MISC/TimeZones.html -->
+		<xs:attribute name="TimeZone" type="xs:string" use="optional" default="EST"/>
+		<xs:attribute name="ArrowType" default="ARRIVAL">
+			<xs:simpleType>
+				<xs:restriction base="xs:NMTOKEN">
+					<xs:enumeration value="ARRIVAL" />
+					<xs:enumeration value="DEPARTURE" />
+					<xs:enumeration value="BOTH" />
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:attribute>
+		<!--
+			Replaced by ArrowOffset. <xs:attribute name="ArrivalOffset" type="xs:int" default="0"/> <xs:attribute name="DepartureOffset" type="xs:int" default="0"/>
+		-->
+	</xs:complexType>
+	<xs:complexType name="ArrowOffset">
+		<xs:annotation>
+			<xs:documentation>Provides information about time offsets to
+				a djust between Arrow and our OS times</xs:documentation>
+		</xs:annotation>
+		<xs:attribute name="Track" type="xs:string" use="required" />
+		<xs:attribute name="Direction" use="required">
+			<xs:simpleType>
+				<xs:restriction base="xs:NMTOKEN">
+					<xs:enumeration value="NORTH" />
+					<xs:enumeration value="SOUTH" />
+					<xs:enumeration value="EAST" />
+					<xs:enumeration value="WEST" />
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:attribute>
+		<xs:attribute name="Offset" type="xs:int" default="0" />
+	</xs:complexType>
+	<xs:complexType name="ATSTrainDateAdjust">
+		<xs:annotation>
+			<xs:documentation>Provides information about special trains
+				that do not originate on the territory and cross midnight boundries.
+				ArrowDaysBack provides an adjustment to the Arrow subsystem,
+				LMSDaysBack provides an adjustment ot LMS.</xs:documentation>
+		</xs:annotation>
+		<xs:attribute name="Train" type="xs:string" use="required" />
+		<xs:attribute name="RRCompany" type="xs:string" use="required" />
+		<xs:attribute name="ArrowDaysBack" type="xs:int" default="0" />
+		<xs:attribute name="LMSDaysBack" type="xs:int" default="0" />
+	</xs:complexType>
+	<xs:complexType name="TimetablePrefix">
+		<xs:annotation>
+			<xs:documentation>Relates the timetable filename prefix to the
+				railroad company.</xs:documentation>
+		</xs:annotation>
+		<xs:attribute name="Prefix" type="xs:string" use="required" />
+		<xs:attribute name="RRCompany" type="xs:string" use="required" />
+	</xs:complexType>
+	<xs:complexType name="TimetableLocation">
+		<xs:annotation>
+			<xs:documentation>Translation table between Control System
+				names and timetable names.</xs:documentation>
+		</xs:annotation>
+		<xs:simpleContent>
+			<xs:extension base="xs:string">
+				<xs:attribute name="Name" type="xs:string" use="required" />
+				<xs:attribute name="OSName" type="xs:string" use="required" />
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="HostGroup">
+		<xs:annotation>
+			<xs:documentation>Mapping of hosts to groups
+			</xs:documentation>
+		</xs:annotation>
+		<xs:attribute name="HostName" type="xs:string" use="required" />
+		<xs:attribute name="GroupName" type="xs:string" use="required" />
+	</xs:complexType>
+	<xs:complexType name="Group">
+		<xs:sequence>
+			<xs:element name="PSCCConnection" type="PSCCConnection" minOccurs="0" />
+			<xs:element name="ArrowConsistConnection" type="ArrowConnection" minOccurs="0" />
+			<xs:element name="ArrowOSConnection" type="ArrowConnection" minOccurs="0" />
+			<xs:element name="ArrowCrewConnection" type="ArrowConnection" minOccurs="0" />
+			<xs:element name="LMSConnection" minOccurs="0">
+				<xs:complexType>
+					<xs:complexContent>
+						<xs:extension base="Database" />
+					</xs:complexContent>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="NJTConnection" type="UrlPort" minOccurs="0" />
+			<xs:element name="LoggingConnection" type="UrlPort" minOccurs="0"/>
+		</xs:sequence>
+		<xs:attribute name="GroupName" type="xs:string" use="required" />
+		<xs:attribute name="Territory" type="xs:string" use="required" />
+		<xs:attribute name="RDT" type="xs:boolean" default="true" />
+		<xs:attribute name="LMS" type="xs:boolean" default="true" />
+		<xs:attribute name="ArrowConsist" type="xs:boolean" default="true" />
+		<xs:attribute name="ArrowOS" type="xs:boolean" default="true" />
+		<xs:attribute name="ArrowCrew" type="xs:boolean" default="true" />
+		<xs:attribute name="NJT" type="xs:boolean" default="true" />
+		<xs:attribute name="NJTIn" type="xs:boolean" default="false" />
+	</xs:complexType>
+	<xs:complexType name="UrlPort">
+		<xs:annotation>
+			<xs:documentation>Address and Port information for a TCP/IP
+				connection.</xs:documentation>
+		</xs:annotation>
+		<xs:attribute name="Url" type="xs:string" />
+		<xs:attribute name="Port" type="xs:int" use="required" />
+	</xs:complexType>
+	<xs:complexType name="PSCCConnection">
+		<xs:annotation>
+			<xs:documentation>PSCC Configuration data. Contains the ports to
+				publish on.</xs:documentation>
+		</xs:annotation>
+		<xs:attribute name="CTCWSUrl" type="xs:string" use="required" />
+		<xs:attribute name="CTCWSPort" type="xs:int" use="required" />
+		<xs:attribute name="RDTPort" type="xs:int" use="required" />
+		<xs:attribute name="ATSGatewayUrl" type="xs:string" use="required" />
+		<xs:attribute name="ATSGatewayPort" type="xs:int" use="required" />
+	</xs:complexType>
+	<xs:complexType name="ArrowConnection">
+		<xs:annotation>
+			<xs:documentation>Arrow connection information.
+			</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="ArrowURL" type="xs:string">
+				<xs:annotation>
+					<xs:documentation>URL of XAAPI arrow system</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Timeout" type="xs:int">
+				<xs:annotation>
+					<xs:documentation>Timeout in seconds to wait for a response
+						from Arrow</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="PartnerName" type="xs:string">
+				<xs:annotation>
+					<xs:documentation>XAAPI Partner Name</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="PartnerId" type="xs:string">
+				<xs:annotation>
+					<xs:documentation>XAAPI System Partner ID (Password)
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="UserId" type="xs:string">
+				<xs:annotation>
+					<xs:documentation>Arrow Basic auth ID
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Password" type="xs:string">
+				<xs:annotation>
+					<xs:documentation>Arrow Basic auth Password
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:element name="NYPTrainsType">
+		<xs:annotation>
+			<xs:documentation>Status of trains at NY Penn Station for Arrow
+			</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="Train" maxOccurs="unbounded">
+					<xs:complexType>
+						<xs:attribute name="Name" type="xs:string" use="required" />
+						<xs:attribute name="Status" use="required">
+							<xs:simpleType>
+								<xs:restriction base="xs:string">
+									<xs:enumeration value="Terminates" />
+									<xs:enumeration value="Originates" />
+									<xs:enumeration value="Thru" />
+								</xs:restriction>
+							</xs:simpleType>
+						</xs:attribute>
+					</xs:complexType>
+				</xs:element>
+			</xs:sequence>
+			<xs:attribute name="EffectiveDate" type="xs:date" use="required" />
+		</xs:complexType>
+	</xs:element>
+
+	<xs:complexType name="HostNJT2Config">
+		<xs:annotation>
+			<xs:documentation>Mapping of host to NJT2Config
+			</xs:documentation>
+		</xs:annotation>
+		<xs:attribute name="HostName" type="xs:string" use="required" />
+		<xs:attribute name="NJT2ConfigName" type="xs:string" use="required" />
+	</xs:complexType>
+
+	<xs:complexType name="NJT2COMMConfig">
+		<xs:annotation>
+			<xs:documentation>Supports configuration for an instance of NJT2Router</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="NJTConnection" type="UrlPort" minOccurs="1"/>
+			<xs:element name="COMMConnection" type="UrlPort" minOccurs="1"/>
+			<xs:element name="Interlocking" maxOccurs="unbounded" minOccurs="1">
+				<xs:complexType>
+					<xs:attribute name="Name" type="xs:string" use="required" />
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+		<xs:attribute name="Name" type="xs:string" use="required" />
+		<xs:attribute name="StatusRequestType" use="required">
+			<xs:simpleType>
+				<xs:restriction base="xs:NMTOKEN">
+					<xs:enumeration value="DeviceStatusOnly"/>
+					<xs:enumeration value="TrainStatusOnly"/>
+					<xs:enumeration value="Both"/>
+					<xs:enumeration value="NotSpecified"/>
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:attribute>
+	</xs:complexType>
+
+	<xs:complexType name="NJT2Config">
+		<xs:annotation>
+			<xs:documentation>Supports configuration for an instance of NJT2Router</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="GIPConnection" type="UrlPort" minOccurs="1"/>
+			<xs:element name="NJTCOMMConfig" maxOccurs="unbounded" minOccurs="1">
+				<xs:annotation>
+					<xs:appinfo>
+						<jxb:property collectionType="indexed" />
+					</xs:appinfo>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:complexContent>
+						<xs:extension base="NJT2COMMConfig" />
+					</xs:complexContent>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="NJTInitTimeout" type="xs:int" minOccurs="0" default="60"/>
+			<xs:element name="NJTConnTimeout" type="xs:int" minOccurs="0" default="60"/>
+		</xs:sequence>
+		<xs:attribute name="ConfigName" type="xs:string" use="required" />
+		<xs:attribute name="LowMemoryKB" type="xs:int" use="optional" />
+	</xs:complexType>
+
+
+</xs:schema>

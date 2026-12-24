@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema targetNamespace="http://www.amtrak.com/schema/2006/01/01" 
+           xmlns:xs="http://www.w3.org/2001/XMLSchema" 
+           xmlns:ota="http://www.opentravel.org/OTA/2003/05" 
+           xmlns="http://www.amtrak.com/schema/2006/01/01" elementFormDefault="qualified" version="1.000">
+   <xs:import namespace="http://www.opentravel.org/OTA/2003/05" schemaLocation="OTA_CommonTypes.xsd"/>
+   <xs:import namespace="http://www.opentravel.org/OTA/2003/05" schemaLocation="OTA_SimpleTypes.xsd"/>   
+   <xs:include schemaLocation="CommonTypes.xsd"/>
+   <xs:element name="TrainInfoRQ">
+      <xs:annotation>
+         <xs:documentation>Request to retrieve train information for a particular train or search for trains</xs:documentation>
+      </xs:annotation>
+      <xs:complexType>
+         <xs:sequence>
+            <xs:element name="POS" type="ota:POS_Type" minOccurs="0"/>
+            <xs:choice>
+               <xs:element name="TrainSearch">
+                  <xs:annotation>
+                     <xs:documentation>This option can be used when the exact train number is not known</xs:documentation>
+                  </xs:annotation>
+                  <xs:complexType>
+                     <xs:attribute name="SearchBy" type="TrainInfoSearchByType" use="required">
+                        <xs:annotation>
+                           <xs:documentation>Indicates what field to search on e.g. TrainNumber, TrainName etc</xs:documentation>
+                        </xs:annotation>
+                     </xs:attribute>
+                     <xs:attribute name="SearchType" type="SearchType" use="optional">
+                        <xs:annotation>
+                           <xs:documentation>Type of search to perform e.g. exatch match, wild card search etc.</xs:documentation>
+                        </xs:annotation>
+                     </xs:attribute>
+                     <xs:attribute name="SearchValue" type="ota:StringLength1to64" use="optional"/>
+                  </xs:complexType>
+               </xs:element>
+               <xs:element name="TrainInfo">
+                  <xs:complexType>
+                     <xs:sequence>
+                        <xs:element name="Train" maxOccurs="unbounded">
+                           <xs:annotation>
+                              <xs:documentation>Train(s) for which details are to be returned</xs:documentation>
+                           </xs:annotation>
+                           <xs:complexType>
+                              <xs:attribute name="TrainNumber" type="ota:StringLength1to8" use="required"/>
+                           </xs:complexType>
+                        </xs:element>
+                        <xs:element name="Categories" minOccurs="0">
+                           <xs:annotation>
+                              <xs:documentation>Used to specify the categories of train information required in the response. If no categories are specified, name of the train will be returned</xs:documentation>
+                           </xs:annotation>
+                           <xs:complexType>
+                              <xs:sequence>
+                                 <xs:element name="Name" minOccurs="0">
+                                    <xs:annotation>
+                                       <xs:documentation>Indicates that train names should be returned in the response</xs:documentation>
+                                    </xs:annotation>
+                                 </xs:element>
+                                 <xs:element name="Services" minOccurs="0">
+                                    <xs:annotation>
+                                       <xs:documentation>Indicates that train services should be returned in the response</xs:documentation>
+                                    </xs:annotation>
+                                    <xs:complexType>
+                                       <xs:attribute name="ScheduledDate" type="xs:date" use="optional">
+                                          <xs:annotation>
+                                             <xs:documentation xml:lang="en">Date for which services for the train should be returned</xs:documentation>
+                                          </xs:annotation>
+                                       </xs:attribute>
+                                    </xs:complexType>
+                                 </xs:element>
+                                 <xs:element name="ConsistInfo" minOccurs="0">
+                                    <xs:annotation>
+                                       <xs:documentation>Indicates that train consist information should be returned in the response</xs:documentation>
+                                    </xs:annotation>
+                                    <xs:complexType>
+                                       <xs:attribute name="ScheduledDate" type="xs:date" use="optional"/>
+                                       <xs:attribute name="Consist" type="TrainConsistType" use="optional"/>
+                                    </xs:complexType>
+                                 </xs:element>
+                              </xs:sequence>
+                           </xs:complexType>
+                        </xs:element>
+                     </xs:sequence>
+                  </xs:complexType>
+               </xs:element>
+            </xs:choice>
+            <xs:element ref="ota:TPA_Extensions" minOccurs="0"/>
+         </xs:sequence>
+         <xs:attributeGroup ref="ota:OTA_PayloadStdAttributes"/>
+      </xs:complexType>
+   </xs:element>
+   <xs:simpleType name="TrainConsistType">
+      <xs:annotation>
+         <xs:documentation>Type of train consist</xs:documentation>
+      </xs:annotation>
+      <xs:restriction base="xs:token">
+         <xs:enumeration value="All"/>
+         <xs:enumeration value="Car"/>
+         <xs:enumeration value="Locomotive"/>
+      </xs:restriction>
+   </xs:simpleType>
+   <xs:simpleType name="TrainInfoSearchByType">
+      <xs:annotation>
+         <xs:documentation>Train information fields that on which searching is supported</xs:documentation>
+      </xs:annotation>
+      <xs:restriction base="xs:string">
+         <xs:enumeration value="TrainNumber"/>
+         <xs:enumeration value="TrainName"/>
+      </xs:restriction>
+   </xs:simpleType>
+</xs:schema>

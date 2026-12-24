@@ -1,0 +1,1079 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XML Spy v4.3 U (http://www.xmlspy.com) by John Hoffmann (TCP LLC) 
+     06/22/2017 Bill B SPR-U565 Modified for Arrow upgrade 
+     07/05/2017 Bill B SPR-U583 Added SAV as valid origin/destination 
+     07/19/2017 Bill B SPR-U583 Added NWK for valid origin/dest for keystone trains
+     10/05/2017 Bill B SPR-U600 Added SAB and HAR as valid origin/destinations
+     05/01/2018 Aarti  SPR-U731 Router:Update Arrow timings for NWK
+     06/06/2019 Bill B SED-108 Add SED territory Locations
+     06/21/2019 Bill B UN-1286 Add locations for MARC trains
+     06/24/2019 Bill B UN-1286 Correct errors at local stations for MARC trains
+     07/08/2019 Bill B SED-145 Add timings southbound at Grove and for all tracks
+                               at local MARC stations.
+     07/09/2019 Bill B SED-146 Fix exit times at 30th st station for keystone trains
+     07/10/2019 Bill B UN-1291 Restore OriginDestination's for MARC trains
+     08/01/2019 Bill B SED-165 Specify departure tracks eastbound at 30th st
+     09/03/2019 Bill B SED-184 Update SED offsets Phase 1
+     10/24/2019 Bill B SED-189 Update SED offsets Phase 2 + BWI departure location
+                               changes.
+     10/24/2019 Bill B UN-1490 Fix exit locations and Arrow code for Newark Del
+     12/03/2019 Bill B SED-213 Tweak BWI offsets.
+     12/10/2019 Bill B SED-215 Final Tweak of BWI offsets.
+     07/31/2019 Bill B NED-290 Add NED territory locations
+     01/26/2021 Mitch  UN-2057 Change NYP offset from -120 to -90
+     03/23/2021 Bill B UN-2130 Remove Stations from Sprintfield line
+     04/19/2021 Bill B UN-2189 Remove all stations from NED except Boston & adjust
+                               Offsets at Boston, change XT1 to Tower 1
+     04/29/2021 Bill B UN-2202 set Boston departures Tower 1 minus 1 minute
+     07/07/2021 Bill B NED-529 Add New Haven, Providence and Back Bay stations
+                               Also add Albany as a destination/origination
+     07/21/2021 Bill B NED-529 Tweak timings at 3 NED stations and remove
+                               destinations out of territory.
+     08/27/2021 Bill B SED-376 Update SED Station departures and offsets
+                               Remove NED to avvoid issues with WOOD interlocking
+     09/29/2021 Bill B SED-434 Change Southbound Edgwood departure offset.
+     02/01/2022 Bill B UN-2445 Update Washington terminal departures
+     07/26/2022 Bill B UN-2764 Remove incorrect origin/destination pairs for
+                               NYP/BOS and NYP/SPG in SED.
+     03/23/2024 MCN    MID-209 Merged arrow.xml files, added OSLocation Territory attr.
+     -->
+<ArrowConfiguration xmlns:jxb="http://java.sun.com/xml/ns/jaxb"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns="http://amtrak.com/AmtrakConfiguration">
+  <!--
+    *************************************************************************
+        ScheduledOutage entries
+        
+        Each entry represents a period of time during which the XAAPI server
+        is unavailbable and that messages should be queued to it.
+        
+        The attributes are:
+          Day - the day of the week (Sunday, Monday, Tuesday, ... 
+          StartTime - the start of the outage period (24 hour clock, hh:mm:ss)
+          EndTime - the end of the outage period.
+          
+      ************************************************************************
+    -->
+  <ScheduledOutage Day="Sunday" Start="03:25:00" End="04:05:00"/>
+  <!--
+    *************************************************************************
+      OS Location Information
+      
+        The OSLocation entries provide information about OS locations, and provide
+        a mapping from the CETC / PSCC interlocking code to the arrow interlocking
+        code.  
+        
+        Each entry also has flag indicating whether or not the interface should try
+        to update Arrow, the corresponding name from the schedule data, and offsets
+        to add to the actual os time for station arrival and departure times.
+        
+        Note that the offset is in seconds, and is a signed value.   
+      
+      NOTE: If any ArrowOffsets are defined for an OSLocation, all Track and 
+      direction combinations must be accounted for.  If a Track/Direction pair
+      is not specified in the ArrowOffset configuration, any OSUpdates for that  
+      combination will be filtered out and NOT be reported to Arrow.
+
+      The Attributes are:
+                Name (required) - the PSCC / CETC interlocking name
+                ArrowCode (opt) - the Arrow equivalent
+                ScheduleCode (opt) - the Schedule table equivalent
+                UpdateArrow (opt, true) - whether or not arrow should be updated
+                                         to account for track circuit lengths
+                DepartureOffset (opt, 0) - the number of seconds a departure shoold be offset
+                                         to account for track circuit lenghts
+    *************************************************************************
+    -->
+  <!-- 
+    *********************************************
+         CWEST Locations 
+    *********************************************
+    -->
+  <!-- Unused interlockings -->
+
+  <!-- <OSLocation Name="CLiff" ArrowCode="???" UpdateArrow="false" Territory="CWEST"/> -->
+  <OSLocation Name="Edison" ArrowCode="XED" UpdateArrow="false" Territory="CWEST"/>
+  <!-- <OSLocation Name="Haynes" ArrowCode="???" UpdateArrow="false" Territory="CWEST"/>
+<OSLocation Name="High" ArrowCode="???" UpdateArrow="false" Territory="CWEST"/>
+<OSLocation Name="Lincoln" ArrowCode="???" UpdateArrow="false" Territory="CWEST"/>
+<OSLocation Name="Merck" ArrowCode="???" UpdateArrow="false" Territory="CWEST"/>
+<OSLocation Name="MY" ArrowCode="???" UpdateArrow="false" Territory="CWEST"/>
+<OSLocation Name="Roads" ArrowCode="???" UpdateArrow="false" Territory="CWEST"/>
+<OSLocation Name="Holmes" ArrowCode="???" UpdateArrow="false"/> -->
+  <OSLocation Name="N. BRUNSWICK" ArrowCode="NBK" UpdateArrow="false" Territory="CWEST"/>
+  <OSLocation Name="PRINCETON JC" ArrowCode="PJC" UpdateArrow="false" Territory="CWEST"/>
+
+  <!-- Future CWEST interlockings -->
+
+  <OSLocation Name="Lane" ArrowCode="XLT" UpdateArrow="true" Territory="CWEST"/>
+  <OSLocation Name="Union" ArrowCode="XUN" UpdateArrow="true" Territory="CWEST"/>
+
+  <!-- CWEST Arrow Interlockings -->
+  <OSLocation Name="County" ArrowCode="XCY" ArrowType="BOTH" Territory="CWEST"/>
+  <OSLocation Name="Ham" ArrowCode="XH1" ArrowType="BOTH" Territory="CWEST"/>
+  <OSLocation Name="Iselin" ArrowCode="XIS" ArrowType="BOTH" Territory="CWEST"/>
+  <OSLocation Name="Midway" ArrowCode="XMW" ArrowType="BOTH" Territory="CWEST"/>
+  <OSLocation Name="Morris" ArrowCode="XMO" ArrowType="BOTH" Territory="CWEST"/>
+  <OSLocation Name="Grundy" ArrowCode="XGY" ArrowType="BOTH" Territory="CWEST"/>
+  <OSLocation Name="Croy" ArrowCode="XCR" UpdateArrow="false" Territory="CWEST"/>
+  <OSLocation Name="Elmora" ArrowCode="XEO" ArrowType="BOTH" Territory="CWEST"/>
+  <OSLocation Name="Hunter" ArrowCode="X94" ArrowType="BOTH" Territory="CWEST"/>
+  <!-- XFR (Fair), Eastbound trains arrive at W. Fair, depart at E. Fair
+                   Westbound trains arrive at E. Fair, depart at W. Fair
+-->
+  <OSLocation Name="W. Fair" ArrowCode="XFR" ArrowType="ARRIVAL" Territory="CWEST">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="0"/>
+  </OSLocation>
+  <OSLocation Name="E. Fair" ArrowCode="XFR" ArrowType="DEPARTURE" Territory="CWEST">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="0"/>
+  </OSLocation>
+  <OSLocation Name="E. Fair" ArrowCode="XFR" ArrowType="ARRIVAL" Territory="CWEST">
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="0"/>
+  </OSLocation>
+  <OSLocation Name="W. Fair" ArrowCode="XFR" ArrowType="DEPARTURE" Territory="CWEST">
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="0"/>
+  </OSLocation>
+  <!-- Stations
+       We typically have an accurate arrival time for the station, but need
+           to estimate the departure time by working back from the next 
+           interlocking.
+      -->
+  <!-- Trenton  (W. Fair   Trenton    E. Fair) -->
+  <OSLocation Name="W. Fair" ArrowCode="TRE" ArrowType="DEPARTURE" Territory="CWEST">
+    <ArrowOffset Track="1" Direction="WEST" Offset="-15"/>
+    <ArrowOffset Track="4" Direction="WEST" Offset="-15"/>
+    <ArrowOffset Track="5" Direction="WEST" Offset="-15"/>
+    <ArrowOffset Track="6" Direction="WEST" Offset="-15"/>
+    <ArrowOffset Track="7" Direction="WEST" Offset="-15"/>
+    <ArrowOffset Track="8" Direction="WEST" Offset="-15"/>
+  </OSLocation>
+  <OSLocation Name="Trenton" ArrowCode="TRE" ArrowType="ARRIVAL" Territory="CWEST"/>
+  <OSLocation Name="E. Fair" ArrowCode="TRE" ArrowType="DEPARTURE" Territory="CWEST">
+    <ArrowOffset Track="1" Direction="EAST" Offset="-15"/>
+    <ArrowOffset Track="4" Direction="EAST" Offset="-15"/>
+    <ArrowOffset Track="5" Direction="EAST" Offset="-15"/>
+    <ArrowOffset Track="6" Direction="EAST" Offset="-15"/>
+    <ArrowOffset Track="7" Direction="EAST" Offset="-15"/>
+    <ArrowOffset Track="8" Direction="EAST" Offset="-15"/>
+  </OSLocation>
+  <!-- Princeton Junction (Ham   Princeton Junction   Midway  ) -->
+  <OSLocation Name="Midway" ArrowCode="PJC" ArrowType="DEPARTURE" Territory="CWEST">
+    <ArrowOffset Track="1" Direction="EAST" Offset="-360"/>
+    <ArrowOffset Track="4" Direction="EAST" Offset="-360"/>
+  </OSLocation>
+  <!-- New Brunswick (County   New Brunswick    Edison(1)/Lincoln(4))  -->
+  <OSLocation Name="Lincoln" ArrowCode="NBK" ArrowType="DEPARTURE" Territory="CWEST">
+    <ArrowOffset Track="4" Direction="EAST" Offset="-280"/>
+  </OSLocation>
+  <OSLocation Name="Edison" ArrowCode="NBK" ArrowType="DEPARTURE" Territory="CWEST">
+    <ArrowOffset Track="1" Direction="EAST" Offset="-120"/>
+  </OSLocation>
+  <!-- Metro Park (Menlo  Metro Park   Iselin -->
+  <OSLocation Name="Menlo" ArrowCode="MET" ArrowType="DEPARTURE" Territory="CWEST">
+    <ArrowOffset Track="1" Direction="WEST" Offset="-15"/>
+    <ArrowOffset Track="4" Direction="WEST" Offset="-15"/>
+  </OSLocation>
+  <OSLocation Name="Metro Park" ArrowCode="MET" ArrowType="ARRIVAL" Territory="CWEST"/>
+  <OSLocation Name="Iselin" ArrowCode="MET" ArrowType="DEPARTURE" Territory="CWEST">
+    <ArrowOffset Track="1" Direction="EAST" Offset="-15"/>
+    <ArrowOffset Track="4" Direction="EAST" Offset="-15"/>
+  </OSLocation>
+  <OSLocation Name="W. Dock" ArrowCode="NWK" ArrowType="DEPARTURE" Territory="CWEST">
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="-60"/>
+  </OSLocation>
+  <OSLocation Name="Newark" ArrowCode="NWK" ArrowType="ARRIVAL" Territory="CWEST"/>
+  <OSLocation Name="E. Dock" ArrowCode="NWK" ArrowType="DEPARTURE" Territory="CWEST">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="-60"/>
+  </OSLocation>
+  <!-- End CWEST Locations -->
+
+  <!-- NED NEC Main line Locations -->
+  <!-- UN-2189 All stations removed from the Main Line for NED  -->
+  <!-- New Haven Station  eastbound departure only  -->
+  <OSLocation Name="Mill River" ArrowCode="NHV" ArrowType="DEPARTURE" Territory="NED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="-208"/>
+  </OSLocation>
+  <OSLocation Name="Mill River" ArrowCode="XM4" ArrowType="BOTH" Territory="NED"/>
+  <OSLocation Name="Branford" ArrowCode="XBC" ArrowType="BOTH" Territory="NED"/>
+  <OSLocation Name="Guilford" ArrowCode="XGU" ArrowType="BOTH" Territory="NED"/>
+  <OSLocation Name="View" ArrowCode="XVW" ArrowType="BOTH" Territory="NED"/>
+  <OSLocation Name="Conn" ArrowCode="XL3" ArrowType="BOTH" Territory="NED"/>
+  <OSLocation Name="Crescent" ArrowCode="X15" ArrowType="BOTH" Territory="NED"/>
+  <OSLocation Name="Nan" ArrowCode="XNA" ArrowType="BOTH" Territory="NED"/>
+  <OSLocation Name="Shaws Cove" ArrowCode="XSS" ArrowType="BOTH" Territory="NED"/>
+  <OSLocation Name="Groton" ArrowCode="XGX" ArrowType="BOTH" Territory="NED"/>
+  <OSLocation Name="Mystic River" ArrowCode="XM6" ArrowType="BOTH" Territory="NED"/>
+  <OSLocation Name="High Street" ArrowCode="XHI" ArrowType="BOTH" Territory="NED"/>
+  <OSLocation Name="Davisville" ArrowCode="XDR" ArrowType="BOTH" Territory="NED"/>
+  <OSLocation Name="Cranston" ArrowCode="X7T" ArrowType="BOTH" Territory="NED"/>
+  <!-- Providence RI station -->
+  <OSLocation Name="Providence" ArrowCode="PVD" ArrowType="ARRIVAL" Territory="NED">
+    <ArrowOffset Track="1" Direction="EAST" Offset="21"/>
+    <ArrowOffset Track="2" Direction="EAST" Offset="80"/>
+    <ArrowOffset Track="3" Direction="EAST" Offset="20"/>
+    <ArrowOffset Track="5" Direction="EAST" Offset="20"/>
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="26"/>
+  </OSLocation>
+  <OSLocation Name="Providence D" ArrowCode="PVD" ArrowType="DEPARTURE" Territory="NED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="-11"/>
+    <ArrowOffset Track="1" Direction="WEST" Offset="-8"/>
+    <ArrowOffset Track="2" Direction="WEST" Offset="-94"/>
+    <ArrowOffset Track="5" Direction="WEST" Offset="-5"/>
+  </OSLocation>
+  <OSLocation Name="Brayton" ArrowCode="PVD" ArrowType="DEPARTURE" Territory="NED">
+    <ArrowOffset Track="3" Direction="WEST" Offset="-5"/>
+  </OSLocation>
+  <OSLocation Name="Orms" ArrowCode="X7O" ArrowType="BOTH" Territory="NED"/>
+  <OSLocation Name="Hebronville" ArrowCode="XHE" ArrowType="BOTH" Territory="NED"/>
+  <OSLocation Name="Mansfield" ArrowCode="XMF" ArrowType="BOTH" Territory="NED"/>
+  <OSLocation Name="Junction" ArrowCode="XJC" ArrowType="BOTH" Territory="NED"/>
+  <OSLocation Name="Transfer" ArrowCode="XRF" ArrowType="BOTH" Territory="NED"/>
+  <OSLocation Name="Forest" ArrowCode="X7F" ArrowType="BOTH" Territory="NED"/>
+  <!-- Boston Back Bay station -->
+  <OSLocation Name="Back Bay" ArrowCode="BBY" ArrowType="ARRIVAL" Territory="NED">
+    <ArrowOffset Track="1" Direction="EAST" Offset="91"/>
+    <ArrowOffset Track="2" Direction="EAST" Offset="91"/>
+    <ArrowOffset Track="3" Direction="EAST" Offset="91"/>
+    <ArrowOffset Track="CSX1" Direction="EAST" Offset="271"/>
+    <ArrowOffset Track="CSX2" Direction="EAST" Offset="271"/>
+
+    <ArrowOffset Track="1" Direction="WEST" Offset="24"/>
+    <ArrowOffset Track="2" Direction="WEST" Offset="24"/>
+    <ArrowOffset Track="3" Direction="WEST" Offset="24"/>
+    <ArrowOffset Track="CSX1" Direction="WEST" Offset="46"/>
+    <ArrowOffset Track="CSX2" Direction="WEST" Offset="46"/>
+  </OSLocation>
+  <OSLocation Name="Back Bay D" ArrowCode="BBY" ArrowType="DEPARTURE" Territory="NED">
+    <ArrowOffset Track="1" Direction="EAST" Offset="-9"/>
+    <ArrowOffset Track="2" Direction="EAST" Offset="-9"/>
+    <ArrowOffset Track="3" Direction="EAST" Offset="-9"/>
+    <ArrowOffset Track="5" Direction="EAST" Offset="-32"/>
+    <ArrowOffset Track="7" Direction="EAST" Offset="-32"/>
+
+    <ArrowOffset Track="1" Direction="WEST" Offset="-179"/>
+    <ArrowOffset Track="2" Direction="WEST" Offset="-179"/>
+    <ArrowOffset Track="3" Direction="WEST" Offset="-179"/>
+    <ArrowOffset Track="CSX1" Direction="WEST" Offset="-265"/>
+    <ArrowOffset Track="CSX2" Direction="WEST" Offset="-265"/>
+  </OSLocation>
+  <OSLocation Name="Tower 1" ArrowCode="XT1" ArrowType="BOTH" Territory="NED"/>
+  <!-- Boston South station -->
+  <!-- UN-2189 base time from Tower 1
+       3 min offset arrival
+       UN-2202 set Boston departures Tower 1 minus 1 minute -->
+  <OSLocation Name="Tower 1" ArrowCode="BOS" ArrowType="ARRIVAL" Territory="NED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="180"/>
+  </OSLocation>
+  <OSLocation Name="Tower 1" ArrowCode="BOS" ArrowType="DEPARTURE" Territory="NED">
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="-60"/>
+  </OSLocation>
+
+  <!-- NED Springfield line Locations -->
+  <!-- UN-2130 All stations removed from the Springfield line -->
+  <OSLocation Name="Cedar" ArrowCode="XCD" ArrowType="BOTH" Territory="NED"/>
+  <OSLocation Name="Holt" ArrowCode="XHC" ArrowType="BOTH" Territory="NED"/>
+  <OSLocation Name="Willow" ArrowCode="X0W" ArrowType="BOTH" Territory="NED"/>
+  <!-- The router does not handle the same interlocking in 2
+     territories well. the Edgwood departure in SED was changed
+     in this file so NED does not send Edgwood when we hit Wood
+     interlocking here.
+     -->
+  <OSLocation Name="Wood" ArrowCode="XW8" ArrowType="BOTH" Territory="NED"/>
+  <OSLocation Name="Hart" ArrowCode="X1H" ArrowType="BOTH" Territory="NED"/>
+  <OSLocation Name="Hayden" ArrowCode="XHA" ArrowType="BOTH" Territory="NED"/>
+  <OSLocation Name="Field" ArrowCode="XF3" ArrowType="BOTH" Territory="NED"/>
+
+  <!-- Unused Boston Interlockings -->
+  <!--
+  <OSLocation Name="PLAINS" ArrowCode="XPS" Territory="NED"/>
+  <OSLocation Name="READ" ArrowCode="XRE" Territory="NED"/>
+  <OSLocation Name="LAWN" ArrowCode="XLW" Territory="NED"/>
+  <OSLocation Name="HOLDEN" ArrowCode="XHL" Territory="NED"/>
+  <OSLocation Name="ATWELLS" ArrowCode="XAW" Territory="NED"/>
+  <OSLocation Name="KINGSTON" ArrowCode="XKI" Territory="NED"/>
+  <OSLocation Name="PALMER" ArrowCode="CPL" Territory="NED"/>
+  <OSLocation Name="BROOK" ArrowCode="XBK" Territory="NED"/>
+  <OSLocation Name="BRANFORD" ArrowCode="XBC" Territory="NED"/>
+  <OSLocation Name="SLJCT" ArrowCode="XSJ" Territory="NED"/>
+  -->
+  <!-- End NED Locations -->
+
+  <!-- SED Harrisburg line Locations -->
+  <!-- Harrisburg station -->
+  <OSLocation Name="Harrisburg" ArrowCode="HAR" ArrowType="ARRIVAL" Territory="SED">
+    <ArrowOffset Track="4" Direction="EAST" Offset="33"/>
+    <ArrowOffset Track="6" Direction="EAST" Offset="35"/>
+    <ArrowOffset Track="7" Direction="EAST" Offset="35"/>
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="22"/>
+  </OSLocation>
+  <OSLocation Name="Harrisburg D" ArrowCode="HAR" ArrowType="DEPARTURE" Territory="SED">
+    <ArrowOffset Track="4" Direction="EAST" Offset="-15"/>
+    <ArrowOffset Track="6" Direction="EAST" Offset="-15"/>
+    <ArrowOffset Track="7" Direction="EAST" Offset="-25"/>
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="-22"/>
+  </OSLocation>
+  <!-- Middletown  station -->
+  <OSLocation Name="Middletown" ArrowCode="MID" ArrowType="ARRIVAL" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="103"/>
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="32"/>
+  </OSLocation>
+  <OSLocation Name="Middletown D" ArrowCode="MID" ArrowType="DEPARTURE" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="-22"/>
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="-99"/>
+  </OSLocation>
+  <!-- Elizabethtown  station -->
+  <OSLocation Name="Elizabethtwn" ArrowCode="ELT" ArrowType="ARRIVAL" Territory="SED">
+    <ArrowOffset Track="1" Direction="EAST" Offset="104"/>
+    <ArrowOffset Track="2" Direction="EAST" Offset="106"/>
+    <ArrowOffset Track="1" Direction="WEST" Offset="61"/>
+    <ArrowOffset Track="2" Direction="WEST" Offset="63"/>
+  </OSLocation>
+  <OSLocation Name="Elizabthtn D" ArrowCode="ELT" ArrowType="DEPARTURE" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="-60"/>
+    <ArrowOffset Track="1" Direction="WEST" Offset="-105"/>
+    <ArrowOffset Track="2" Direction="WEST" Offset="-102"/>
+  </OSLocation>
+  <!-- Mount Joy  station -->
+  <OSLocation Name="Mount Joy" ArrowCode="MJY" ArrowType="ARRIVAL" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="77"/>
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="203"/>
+  </OSLocation>
+  <OSLocation Name="Mount Joy D" ArrowCode="MJY" ArrowType="DEPARTURE" Territory="SED">
+    <ArrowOffset Track="1" Direction="EAST" Offset="-209"/>
+    <ArrowOffset Track="2" Direction="EAST" Offset="-221"/>
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="-73"/>
+  </OSLocation>
+  <!-- Lancaster  station -->
+  <OSLocation Name="Lancaster" ArrowCode="LNC" ArrowType="ARRIVAL" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="26"/>
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="25"/>
+  </OSLocation>
+  <OSLocation Name="Lancaster D" ArrowCode="LNC" ArrowType="DEPARTURE" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="-17"/>
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="-15"/>
+  </OSLocation>
+  <!-- Parkesburg  station -->
+  <OSLocation Name="Parkesburg" ArrowCode="PAR" ArrowType="ARRIVAL" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="18"/>
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="144"/>
+  </OSLocation>
+  <OSLocation Name="Parkesburg D" ArrowCode="PAR" ArrowType="DEPARTURE" Territory="SED">
+    <ArrowOffset Track="1" Direction="EAST" Offset="-139"/>
+    <ArrowOffset Track="1" Direction="WEST" Offset="-15"/>
+    <ArrowOffset Track="4" Direction="WEST" Offset="-5"/>
+  </OSLocation>
+  <!-- Coatesville  station -->
+  <OSLocation Name="Coatesville" ArrowCode="COT" ArrowType="ARRIVAL" Territory="SED">
+    <ArrowOffset Track="1" Direction="EAST" Offset="57"/>
+    <ArrowOffset Track="1" Direction="WEST" Offset="101"/>
+  </OSLocation>
+  <OSLocation Name="Coatesvle D" ArrowCode="COT" ArrowType="DEPARTURE" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="-110"/>
+    <ArrowOffset Track="1" Direction="WEST" Offset="-53"/>
+  </OSLocation>
+  <OSLocation Name="DOWNINGTOWN" ArrowCode="DOW" ArrowType="ARRIVAL" Territory="SED">
+  </OSLocation>
+  <OSLocation Name="DOWNTINGTO D" ArrowCode="DOW" ArrowType="DEPARTURE" Territory="SED">
+  </OSLocation>
+  <OSLocation Name="EXTON" ArrowCode="EXT" ArrowType="ARRIVAL" Territory="SED">
+  </OSLocation>
+  <OSLocation Name="EXTON D" ArrowCode="EXT" ArrowType="DEPARTURE" Territory="SED">
+  </OSLocation>
+  <!-- End SED Harrisburg line Locations -->
+
+  <!-- SED NEC Main line Locations -->
+  <!-- 
+    Note: North = EAST South = WEST
+    The rule: Even numbered trains are East Odd numbered are West.
+    -->
+  <!-- Washington Terminal -->
+  <OSLocation Name="Washington" ArrowCode="WAS" ArrowType="ARRIVAL" Territory="SED"/>
+  <OSLocation Name="Washington D" ArrowCode="WAS" ArrowType="DEPARTURE" Territory="SED">
+    <ArrowOffset Track="9" Direction="EAST" Offset="-70"/>
+	<ArrowOffset Track="10" Direction="EAST" Offset="-50"/>
+	<ArrowOffset Track="11" Direction="EAST" Offset="-50"/>
+	<ArrowOffset Track="12" Direction="EAST" Offset="-40"/>
+	<ArrowOffset Track="13" Direction="EAST" Offset="-30"/>
+	<ArrowOffset Track="15" Direction="EAST" Offset="-50"/>
+	<ArrowOffset Track="16" Direction="EAST" Offset="-60"/>
+	<ArrowOffset Track="17" Direction="EAST" Offset="-50"/>
+	<ArrowOffset Track="18" Direction="EAST" Offset="-50"/>
+	<ArrowOffset Track="19" Direction="EAST" Offset="-30"/>
+	<ArrowOffset Track="20" Direction="EAST" Offset="-30"/>
+	<ArrowOffset Track="23" Direction="EAST" Offset="-50"/>
+	<ArrowOffset Track="25" Direction="EAST" Offset="-60"/>
+  </OSLocation>
+  <OSLocation Name="Washington D" ArrowCode="WAS" ArrowType="DEPARTURE" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="-50"/>
+  </OSLocation>
+  
+  <OSLocation Name="CP Avenue" ArrowCode="XNY" ArrowType="BOTH" Territory="SED"/>
+  <OSLocation Name="Landover" ArrowCode="XLA" ArrowType="BOTH" Territory="SED"/>
+  <!-- New Carrollton Station -->
+  <OSLocation Name="NewCarollton" ArrowCode="NCR" ArrowType="ARRIVAL" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="36"/>
+    <ArrowOffset Track="1" Direction="WEST" Offset="59"/>
+    <ArrowOffset Track="2" Direction="WEST" Offset="57"/>
+    <ArrowOffset Track="3" Direction="WEST" Offset="59"/>
+  </OSLocation>
+  <OSLocation Name="New Carrol D" ArrowCode="NCR" ArrowType="DEPARTURE" Territory="SED">
+    <ArrowOffset Track="1" Direction="EAST" Offset="-97"/>
+    <ArrowOffset Track="2" Direction="EAST" Offset="-56"/>
+    <ArrowOffset Track="3" Direction="EAST" Offset="-97"/>
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="-100"/>
+  </OSLocation>
+  <!-- Seabrook Station -->
+  <OSLocation Name="Seabrook" ArrowCode="SEB" ArrowType="ARRIVAL" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="121"/>
+    <ArrowOffset Track="1" Direction="WEST" Offset="33"/>
+    <ArrowOffset Track="2" Direction="WEST" Offset="32"/>
+    <ArrowOffset Track="3" Direction="WEST" Offset="32"/>
+  </OSLocation>
+  <OSLocation Name="Seabrook D" ArrowCode="SEB" ArrowType="DEPARTURE" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="-38"/>
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="-126"/>
+  </OSLocation>
+  <OSLocation Name="Bowie" ArrowCode="XBO" ArrowType="BOTH" Territory="SED"/>
+  <!-- Bowie State Station -->
+  <OSLocation Name="Bowie State" ArrowCode="BWE" ArrowType="ARRIVAL" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="77"/>
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="79"/>
+  </OSLocation>
+  <OSLocation Name="Bowie Stte D" ArrowCode="BWE" ArrowType="DEPARTURE" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="-19"/>
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="-79"/>
+  </OSLocation>
+  <!-- Odenton Station -->
+  <OSLocation Name="Odenton" ArrowCode="OTN" ArrowType="ARRIVAL" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="70"/>
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="74"/>
+  </OSLocation>
+  <OSLocation Name="Odenton D" ArrowCode="OTN" ArrowType="DEPARTURE" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="-99"/>
+    <ArrowOffset Track="1" Direction="WEST" Offset="-98"/>
+    <ArrowOffset Track="2" Direction="WEST" Offset="-102"/>
+    <ArrowOffset Track="3" Direction="WEST" Offset="-102"/>
+  </OSLocation>
+  <!-- Grove -->
+  <OSLocation Name="Grove" ArrowCode="XGV" ArrowType="BOTH" Territory="SED"/>
+  <!-- BWI station -->
+  <OSLocation Name="B.W.I" ArrowCode="BWI" ArrowType="ARRIVAL" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="80"/>
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="43"/>
+  </OSLocation>
+  <OSLocation Name="N BWI" ArrowCode="BWI" ArrowType="DEPARTURE" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="-94"/>
+  </OSLocation>
+  <OSLocation Name="S BWI" ArrowCode="BWI" ArrowType="DEPARTURE" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="-157"/>
+  </OSLocation>
+  <!-- Halethorpe Station -->
+  <OSLocation Name="Halethorpe" ArrowCode="HAE" ArrowType="ARRIVAL" Territory="SED">
+    <ArrowOffset Track="1" Direction="EAST" Offset="27"/>
+    <ArrowOffset Track="2" Direction="EAST" Offset="43"/>
+    <ArrowOffset Track="3" Direction="EAST" Offset="43"/>
+    <ArrowOffset Track="A" Direction="EAST" Offset="27"/>
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="109"/>
+  </OSLocation>
+  <OSLocation Name="Halethorpe D" ArrowCode="HAE" ArrowType="DEPARTURE" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="-153"/>
+    <ArrowOffset Track="1" Direction="WEST" Offset="-12"/>
+    <ArrowOffset Track="2" Direction="WEST" Offset="-40"/>
+    <ArrowOffset Track="3" Direction="WEST" Offset="-40"/>
+    <ArrowOffset Track="A" Direction="WEST" Offset="-12"/>
+  </OSLocation>
+  <!-- West Baltimore Station -->
+  <OSLocation Name="W Baltimore" ArrowCode="WBL" ArrowType="ARRIVAL" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="106"/>
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="40"/>
+  </OSLocation>
+  <OSLocation Name="W Balti D" ArrowCode="WBL" ArrowType="DEPARTURE" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="-30"/>
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="-90"/>
+  </OSLocation>
+  <OSLocation Name="Fulton" ArrowCode="XFU" ArrowType="BOTH" Territory="SED"/>
+  <!-- Baltimore station -->
+  <OSLocation Name="Baltimore" ArrowCode="BAL" ArrowType="ARRIVAL" Territory="SED">
+    <ArrowOffset Track="1" Direction="EAST" Offset="40"/>
+    <ArrowOffset Track="3" Direction="EAST" Offset="37"/>
+    <ArrowOffset Track="4" Direction="EAST" Offset="64"/>
+    <ArrowOffset Track="5" Direction="EAST" Offset="57"/>
+    <ArrowOffset Track="6" Direction="EAST" Offset="40"/>
+    <ArrowOffset Track="7" Direction="EAST" Offset="30"/>
+    <ArrowOffset Track="8" Direction="EAST" Offset="30"/>
+
+    <ArrowOffset Track="1" Direction="WEST" Offset="34"/>
+    <ArrowOffset Track="3" Direction="WEST" Offset="58"/>
+    <ArrowOffset Track="4" Direction="WEST" Offset="34"/>
+    <ArrowOffset Track="6" Direction="WEST" Offset="34"/>
+    <ArrowOffset Track="7" Direction="WEST" Offset="39"/>
+    <ArrowOffset Track="8" Direction="WEST" Offset="57"/>
+  </OSLocation>
+  <OSLocation Name="Baltimore D" ArrowCode="BAL" ArrowType="DEPARTURE" Territory="SED">
+    <ArrowOffset Track="1" Direction="EAST" Offset="-15"/>
+    <ArrowOffset Track="3" Direction="EAST" Offset="-33"/>
+    <ArrowOffset Track="4" Direction="EAST" Offset="-24"/>
+    <ArrowOffset Track="6" Direction="EAST" Offset="-5"/>
+    <ArrowOffset Track="7" Direction="EAST" Offset="-18"/>
+    <ArrowOffset Track="8" Direction="EAST" Offset="-50"/>
+
+    <ArrowOffset Track="1" Direction="WEST" Offset="-40"/>
+    <ArrowOffset Track="3" Direction="WEST" Offset="-14"/>
+    <ArrowOffset Track="4" Direction="WEST" Offset="-40"/>
+    <ArrowOffset Track="5" Direction="WEST" Offset="-40"/>
+    <ArrowOffset Track="6" Direction="WEST" Offset="-14"/>
+    <ArrowOffset Track="7" Direction="WEST" Offset="-44"/>
+    <ArrowOffset Track="8" Direction="WEST" Offset="-5"/>
+  </OSLocation>
+  <OSLocation Name="Biddle" ArrowCode="XBI" ArrowType="BOTH" Territory="SED"/>
+  <!-- Martin Station -->
+  <OSLocation Name="Martin" ArrowCode="MSA" ArrowType="ARRIVAL" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="103"/>
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="43"/>
+  </OSLocation>
+  <OSLocation Name="Martin D" ArrowCode="MSA" ArrowType="DEPARTURE" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="-45"/>
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="-131"/>
+  </OSLocation>
+  <OSLocation Name="Gunpow" ArrowCode="XGP" ArrowType="BOTH" Territory="SED"/>
+  <!-- Edgewood Station -->
+  <OSLocation Name="Edgewood" ArrowCode="EDG" ArrowType="ARRIVAL" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="22"/>
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="65"/>
+  </OSLocation>
+  <OSLocation Name="Edgewood D" ArrowCode="EDG" ArrowType="DEPARTURE" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="-73"/>
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="-80"/>
+  </OSLocation>
+  <!-- Aberdeen Station -->
+  <OSLocation Name="Aberdeen" ArrowCode="ABE" ArrowType="ARRIVAL" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="99"/>
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="42"/>
+  </OSLocation>
+  <OSLocation Name="Aberdeen D" ArrowCode="ABE" ArrowType="DEPARTURE" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="-37"/>
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="-120"/>
+  </OSLocation>
+  <OSLocation Name="Perry" ArrowCode="XPV" ArrowType="BOTH" Territory="SED"/>
+  <!-- Perryville Station -->
+  <OSLocation Name="Perryville" ArrowCode="PRV" ArrowType="ARRIVAL" Territory="SED">
+    <ArrowOffset Track="4" Direction="EAST" Offset="29"/>
+    <ArrowOffset Track="4" Direction="WEST" Offset="50"/>
+  </OSLocation>
+  <OSLocation Name="Perryville D" ArrowCode="PRV" ArrowType="DEPARTURE" Territory="SED">
+    <ArrowOffset Track="4" Direction="WEST" Offset="-14"/>
+  </OSLocation>
+  <!-- Newark DE Station -->
+  <OSLocation Name="Newark-De" ArrowCode="NRK" ArrowType="ARRIVAL" Territory="SED">
+    <ArrowOffset Track="1" Direction="EAST" Offset="60"/>
+    <ArrowOffset Track="2" Direction="EAST" Offset="62"/>
+    <ArrowOffset Track="3" Direction="EAST" Offset="62"/>
+    <ArrowOffset Track="A" Direction="EAST" Offset="60"/>
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="33"/>
+  </OSLocation>
+  <OSLocation Name="Newark-De D" ArrowCode="NRK" ArrowType="DEPARTURE" Territory="SED">
+    <ArrowOffset Track="1" Direction="EAST" Offset="-28"/>
+    <ArrowOffset Track="2" Direction="EAST" Offset="-28"/>
+    <ArrowOffset Track="3" Direction="EAST" Offset="-23"/>
+    <ArrowOffset Track="A" Direction="EAST" Offset="-28"/>
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="-83"/>
+  </OSLocation>
+  <OSLocation Name="Davis" ArrowCode="XDV" ArrowType="BOTH" Territory="SED"/>
+  <OSLocation Name="Ragan" ArrowCode="XRG" ArrowType="BOTH" Territory="SED"/>
+  <!-- Wilmington station -->
+  <OSLocation Name="Wilmington" ArrowCode="WIL" ArrowType="ARRIVAL" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="38"/>
+    <ArrowOffset Track="1" Direction="WEST" Offset="35"/>
+    <ArrowOffset Track="2" Direction="WEST" Offset="37"/>
+    <ArrowOffset Track="3" Direction="WEST" Offset="48"/>
+  </OSLocation>
+  <OSLocation Name="Wilmington D" ArrowCode="WIL" ArrowType="DEPARTURE" Territory="SED">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="-26"/>
+    <ArrowOffset Track="1" Direction="WEST" Offset="-25"/>
+    <ArrowOffset Track="2" Direction="WEST" Offset="-3"/>
+    <ArrowOffset Track="3" Direction="WEST" Offset="-14"/>
+  </OSLocation>
+  <OSLocation Name="Landlith" ArrowCode="XLD" ArrowType="BOTH" Territory="SED"/>
+  <OSLocation Name="Hook" ArrowCode="XHK" ArrowType="BOTH" Territory="SED"/>
+  <OSLocation Name="Phil" ArrowCode="XPH" ArrowType="BOTH" Territory="SED"/>
+  <!-- 30th St station Phila -->
+  <OSLocation Name="30th St" ArrowCode="PHL" ArrowType="ARRIVAL" Territory="SED">
+    <ArrowOffset Track="1" Direction="EAST" Offset="53"/>
+    <ArrowOffset Track="2" Direction="EAST" Offset="74"/>
+    <ArrowOffset Track="3" Direction="EAST" Offset="49"/>
+    <ArrowOffset Track="4" Direction="EAST" Offset="48"/>
+    <ArrowOffset Track="5" Direction="EAST" Offset="90"/>
+    <ArrowOffset Track="6" Direction="EAST" Offset="90"/>
+    <ArrowOffset Track="7" Direction="EAST" Offset="96"/>
+    <ArrowOffset Track="8" Direction="EAST" Offset="96"/>
+    <ArrowOffset Track="9" Direction="EAST" Offset="95"/>
+    <ArrowOffset Track="10" Direction="EAST" Offset="61"/>
+
+    <ArrowOffset Track="1" Direction="WEST" Offset="29"/>
+    <ArrowOffset Track="2" Direction="WEST" Offset="20"/>
+    <ArrowOffset Track="3" Direction="WEST" Offset="20"/>
+    <ArrowOffset Track="4" Direction="WEST" Offset="38"/>
+    <ArrowOffset Track="5" Direction="WEST" Offset="20"/>
+    <ArrowOffset Track="6" Direction="WEST" Offset="20"/>
+    <ArrowOffset Track="7" Direction="WEST" Offset="50"/>
+    <ArrowOffset Track="8" Direction="WEST" Offset="49"/>
+    <ArrowOffset Track="9" Direction="WEST" Offset="48"/>
+    <ArrowOffset Track="10" Direction="WEST" Offset="48"/>
+  </OSLocation>
+  <OSLocation Name="30th St D" ArrowCode="PHL" ArrowType="DEPARTURE" Territory="SED">
+    <ArrowOffset Track="1" Direction="EAST" Offset="-70"/>
+    <ArrowOffset Track="2" Direction="EAST" Offset="-70"/>
+    <ArrowOffset Track="3" Direction="EAST" Offset="-70"/>
+    <ArrowOffset Track="4" Direction="EAST" Offset="-70"/>
+    <ArrowOffset Track="5" Direction="EAST" Offset="-40"/>
+    <ArrowOffset Track="6" Direction="EAST" Offset="-40"/>
+    <ArrowOffset Track="7" Direction="EAST" Offset="-70"/>
+    <ArrowOffset Track="8" Direction="EAST" Offset="-70"/>
+    <ArrowOffset Track="9" Direction="EAST" Offset="-80"/>
+    <ArrowOffset Track="10" Direction="EAST" Offset="-90"/>
+
+    <ArrowOffset Track="1" Direction="WEST" Offset="-29"/>
+    <ArrowOffset Track="2" Direction="WEST" Offset="-24"/>
+    <ArrowOffset Track="3" Direction="WEST" Offset="-31"/>
+    <ArrowOffset Track="4" Direction="WEST" Offset="-63"/>
+    <ArrowOffset Track="5" Direction="WEST" Offset="-30"/>
+    <ArrowOffset Track="6" Direction="WEST" Offset="-30"/>
+    <ArrowOffset Track="7" Direction="WEST" Offset="-41"/>
+    <ArrowOffset Track="8" Direction="WEST" Offset="-41"/>
+    <ArrowOffset Track="9" Direction="WEST" Offset="-40"/>
+    <ArrowOffset Track="10" Direction="WEST" Offset="-19"/>
+    <!-- Keystone/Pennsylvanian trains for direction change -->
+    <Train Name="43" Reverse="true" />
+    <Train Name="607" Reverse="true" />
+    <Train Name="641" Reverse="true" />
+    <Train Name="661" Reverse="true" />
+    <Train Name="663" Reverse="true" />
+    <Train Name="643" Reverse="true" />
+    <Train Name="627" Reverse="true" />
+    <Train Name="631" Reverse="true" />
+    <Train Name="665" Reverse="true" />
+    <Train Name="647" Reverse="true" />
+    <Train Name="649" Reverse="true" />
+    <Train Name="651" Reverse="true" />
+    <Train Name="667" Reverse="true" />
+    <Train Name="653" Reverse="true" />
+    <Train Name="655" Reverse="true" />
+    <Train Name="669" Reverse="true" />
+  </OSLocation>
+  <OSLocation Name="Girard" ArrowCode="XZO" ArrowType="BOTH" Territory="SED"/>
+  <OSLocation Name="Shore" ArrowCode="XSR" ArrowType="BOTH" Territory="SED"/>
+  <OSLocation Name="Holmes" ArrowCode="XHM" ArrowType="BOTH" Territory="SED"/>
+  <!-- End SED NEC line Locations -->
+
+  <!-- SED Locations Unused -->
+  <!--
+  <OSLocation Name="Bridge" ArrowCode="XBM" Territory="SED"/>
+  <OSLocation Name="Canton" ArrowCode="XCN" Territory="SED"/>
+  <OSLocation Name="Bay" ArrowCode="XBY" Territory="SED"/>
+  <OSLocation Name="Point" ArrowCode="XPO" Territory="SED"/>
+  <OSLocation Name="River" ArrowCode="XRI" Territory="SED"/>
+  <OSLocation Name="Magnolia" ArrowCode="XMG" Territory="SED"/>
+  <OSLocation Name="Wood" ArrowCode="XEG" Territory="SED"/>
+  <OSLocation Name="Bush" ArrowCode="XBU" Territory="SED"/>
+  <OSLocation Name="abe" ArrowCode="ABE" Territory="SED"/>
+  <OSLocation Name="Oak" ArrowCode="XOK" Territory="SED"/>
+  <OSLocation Name="Grace" ArrowCode="XGC" Territory="SED"/>
+  <OSLocation Name="Prince" ArrowCode="XPN" Territory="SED"/>
+  <OSLocation Name="Bacon" ArrowCode="XBC" Territory="SED"/>
+  <OSLocation Name="Iron" ArrowCode="XIR" Territory="SED"/>
+  <OSLocation Name="Yard" ArrowCode="XYD" Territory="SED"/>
+  <OSLocation Name="Bell" ArrowCode="XBE" Territory="SED"/>
+  <OSLocation Name="Holly" ArrowCode="XHD" Territory="SED"/>
+  <OSLocation Name="Baldwin" ArrowCode="XBL" Territory="SED"/>
+  <OSLocation Name="Mantua" ArrowCode="XZO" Territory="SED"/>
+  <OSLocation Name="PHN" ArrowCode="XGL" Territory="SED"/>
+  <OSLocation Name="Croy" ArrowCode="XCR" Territory="SED"/>
+  <OSLocation Name="cwh" ArrowCode="CWH" Territory="SED"/>
+  <OSLocation Name="Grundy" ArrowCode="XGY" Territory="SED"/>
+  -->
+
+  <!-- PSCC Locations -->
+  <!-- Standard OS locations-->
+  <OSLocation Name="SWIFT" ArrowCode="X96" ArrowType="BOTH" Territory="PSCC"/>
+  <OSLocation Name="PORTAL" ArrowCode="XPT" ArrowType="BOTH" Territory="PSCC"/>
+  <OSLocation Name="BERGEN" ArrowCode="XBH" ArrowType="BOTH" Territory="PSCC"/>
+  <OSLocation Name="EMPIRE" ArrowCode="XEE" ArrowType="BOTH" Territory="PSCC"/>
+  <OSLocation Name="GATE" ArrowCode="XGG" ArrowType="BOTH" Territory="PSCC"/>
+  <OSLocation Name="HAROLD" ArrowCode="XHR" ArrowType="BOTH" Territory="PSCC"/>
+  <OSLocation Name="INWOOD" ArrowCode="XIW" ArrowType="BOTH" Territory="PSCC"/>
+  <OSLocation Name="PELHAM BAY" ArrowCode="XPB" ArrowType="BOTH" Territory="PSCC"/>
+  <OSLocation Name="MANOR" ArrowCode="XM9" ArrowType="BOTH" Territory="PSCC"/>
+  <OSLocation Name="PSE" ArrowCode="XYE" ArrowType="BOTH" Territory="PSCC"/>
+  <OSLocation Name="PSW" ArrowCode="XYW" ArrowType="BOTH" Territory="PSCC"/>
+  <!--
+  Penn Station
+  Arrival times are generated by the PENN STATION OS Times
+  Departure times are generated by the PSE (Eastbound) and PSW (Westbound) times
+    suitably offset
+  -->
+  <OSLocation Name="PENN STATION" ArrowCode="NYP" ArrowType="ARRIVAL" Territory="PSCC">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="0"/>
+  </OSLocation>
+  <!--
+South & Westbound, we only record arrival times for through trains
+-->
+  <OSLocation Name="PENN STATION" ArrowCode="NYP" ArrowType="ARRIVAL" Territory="PSCC">
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="0"/>
+  </OSLocation>
+  <!--
+East and Northbound, we only record departure times for thru trains
+-->
+  <OSLocation Name="PSE" ArrowCode="NYP" ArrowType="DEPARTURE" Territory="PSCC">
+    <ArrowOffset Track="ALL" Direction="EAST" Offset="-90"/>
+  </OSLocation>
+  <OSLocation Name="PSW" ArrowCode="NYP" ArrowType="DEPARTURE" Territory="PSCC">
+    <ArrowOffset Track="ALL" Direction="WEST" Offset="-90"/>
+  </OSLocation>
+
+  <!-- CND OS Locations -->
+  <OSLocation Name="CP-21ST" ArrowCode="XTF" ArrowType="BOTH" Territory="CND"/>
+  <OSLocation Name="CP-LUMBER" ArrowCode="X8L" ArrowType="BOTH" Territory="CND"/>
+  <OSLocation Name="CP-ROOSEVELT" ArrowCode="X9R" ArrowType="BOTH" Territory="CND"/>
+  <OSLocation Name="CP-HARRISON" ArrowCode="X9H" ArrowType="BOTH" Territory="CND"/>
+  <OSLocation Name="CP-WASH" ArrowCode="X9W" ArrowType="BOTH" Territory="CND"/>
+  <OSLocation Name="CP-CANAL" ArrowCode="X9L" ArrowType="BOTH" Territory="CND"/>
+
+  <!-- NOL OS Locations -->
+  <OSLocation Name="CP-CARROLL" ArrowCode="XN7" ArrowType="BOTH" Territory="CND"/> 
+  <OSLocation Name="CP-CLARA" ArrowCode="NOL" ArrowType="BOTH" Territory="CND"/>
+  
+  <!-- Unused CND/NOL Locations -->
+  <!-- <OSLocation Name="CP-TAYLOR" ArrowCode="???" ArrowType="BOTH" Territory="CND"/>
+	<OSLocation Name="CP-JACKSON" ArrowCode="???" ArrowType="BOTH" Territory="CND"/>
+	<OSLocation Name="CHI-NORTH" ArrowCode="???" ArrowType="BOTH" Territory="CND"/>
+	<OSLocation Name="CHI-SOUTH" ArrowCode="???" ArrowType="BOTH" Territory="CND"/>
+	<OSLocation Name="CP-MAD" ArrowCode="???" ArrowType="BOTH" Territory="CND"/>  
+	<OSLocation Name="CP-LAKE" ArrowCode="???" ArrowType="BOTH" Territory="CND"/>
+	<OSLocation Name="CP-NWY" ArrowCode="???" ArrowType="BOTH" Territory="CND"/>
+	<OSLocation Name="NOL UNION" ArrowCode="???" ArrowType="BOTH" Territory="CND"/>
+	<OSLocation Name="CP-SWY" ArrowCode="???" ArrowType="BOTH" Territory="CND"/> -->
+  
+  <!-- MID OS Locations -->
+  <OSLocation Name="DEARBORN" ArrowCode="DER" ArrowType="BOTH" Territory="MID">
+	<ArrowOffset Track="ALL" Direction="EAST" Offset="20"/>
+	<ArrowOffset Track="ALL" Direction="WEST" Offset="100"/>
+  </OSLocation>
+  <OSLocation Name="CP-9" ArrowCode="X09" ArrowType="BOTH" Territory="MID"/>
+  <OSLocation Name="CP-18" ArrowCode="X18" ArrowType="BOTH" Territory="MID"/> 
+  <OSLocation Name="CP-28" ArrowCode="XYP" ArrowType="BOTH" Territory="MID"/>
+  <!-- <OSLocation Name="ANN ARBOR" ArrowCode="ARB" ArrowType="BOTH" Territory="MID"/> -->
+  <OSLocation Name="CP-53" ArrowCode="X0L" ArrowType="BOTH" Territory="MID"/>
+  <OSLocation Name="CP-55" ArrowCode="X56" ArrowType="BOTH" Territory="MID"/>
+  <OSLocation Name="CP-72" ArrowCode="XJ2" ArrowType="BOTH" Territory="MID"/>
+  <OSLocation Name="JACKSON" ArrowCode="JXN" ArrowType="BOTH" Territory="MID"/>  
+  <OSLocation Name="CP-78" ArrowCode="XJ8" ArrowType="BOTH" Territory="MID"/>
+  <!-- UN-4755 -->
+  <!-- <OSLocation Name="ALBION" ArrowCode="ALI" ArrowType="BOTH" Territory="MID"/> -->
+  <OSLocation Name="CP-96" ArrowCode="XA5" ArrowType="BOTH" Territory="MID"/>
+  <OSLocation Name="CP-99" ArrowCode="X9A" ArrowType="BOTH" Territory="MID"/>
+  <OSLocation Name="CP-116" ArrowCode="X6L" ArrowType="BOTH" Territory="MID"/>
+  <OSLocation Name="CP-124" ArrowCode="XUM" ArrowType="BOTH" Territory="MID"/>
+  <OSLocation Name="CP-140" ArrowCode="X4U" ArrowType="BOTH" Territory="MID"/> 
+  <OSLocation Name="KALAMAZOO" ArrowCode="KAL" ArrowType="BOTH" Territory="MID"/>
+  <OSLocation Name="CP-147" ArrowCode="X47" ArrowType="BOTH" Territory="MID"/>
+  <OSLocation Name="CP-160" ArrowCode="X60" ArrowType="BOTH" Territory="MID"/>
+  <OSLocation Name="CP-161" ArrowCode="XLW" ArrowType="BOTH" Territory="MID"/>
+  <OSLocation Name="CP-171" ArrowCode="X5G" ArrowType="BOTH" Territory="MID"/>
+  <OSLocation Name="CP-172" ArrowCode="X6G" ArrowType="BOTH" Territory="MID"/>
+  <OSLocation Name="CP-178" ArrowCode="X78" ArrowType="BOTH" Territory="MID"/>
+  <OSLocation Name="DOWAGIAC" ArrowCode="DOA" ArrowType="BOTH" Territory="MID"/>
+  <OSLocation Name="CP-180" ArrowCode="X80" ArrowType="BOTH" Territory="MID"/>
+  <OSLocation Name="CP-190" ArrowCode="X90" ArrowType="BOTH" Territory="MID"/>
+  <OSLocation Name="NILES" ArrowCode="NLS" ArrowType="BOTH" Territory="MID"/>
+  <OSLocation Name="CP-192" ArrowCode="X92" ArrowType="BOTH" Territory="MID"/>
+  <OSLocation Name="CP-200" ArrowCode="X00" ArrowType="BOTH" Territory="MID"/>
+  <OSLocation Name="CP-202" ArrowCode="X02" ArrowType="BOTH" Territory="MID"/>
+  <OSLocation Name="CP-211" ArrowCode="X3O" ArrowType="BOTH" Territory="MID"/>
+  <OSLocation Name="CP-213" ArrowCode="X9M" ArrowType="BOTH" Territory="MID"/>
+  <!-- Disabled MID-170 -->
+  <!--<OSLocation Name="NEW BUFFALO" ArrowCode="NBU" ArrowType="BOTH" Territory="MID"/>-->
+  <OSLocation Name="CP-226" ArrowCode="X26" ArrowType="BOTH" Territory="MID" TimeZone="CST"/>
+  <OSLocation Name="CP-228" ArrowCode="XMC" ArrowType="BOTH" Territory="MID" TimeZone="CST"/>
+  <!-- Disabled UN-3620 -->
+  <!--<OSLocation Name="MICHIGAN_CTY" ArrowCode="MCI" ArrowType="BOTH" Territory="MID"/>-->  
+  <OSLocation Name="CP-238" ArrowCode="X38" ArrowType="BOTH" Territory="MID" TimeZone="CST"/>
+  
+  <!-- Unused CND/NOL Locations -->
+  <!-- <OSLocation Name="CP-21" ArrowCode="???" ArrowType="BOTH" Territory="MID"/>
+	<OSLocation Name="CP-25" ArrowCode="???" ArrowType="BOTH" Territory="MID"/>
+	<OSLocation Name="CP-37" ArrowCode="???" ArrowType="BOTH" Territory="MID"/>
+	<OSLocation Name="CP-75" ArrowCode="JXN" ArrowType="BOTH" Territory="MID"/>
+	<OSLocation Name="CP-142" ArrowCode="???" ArrowType="BOTH" Territory="MID"/>
+	<OSLocation Name="CP-143" ArrowCode="???" ArrowType="BOTH" Territory="MID"/>
+	<OSLocation Name="CP-229" ArrowCode="???" ArrowType="BOTH" Territory="MID"/>
+	<OSLocation Name="CP-239" ArrowCode="???" ArrowType="BOTH" Territory="MID"/> -->
+
+  <!-- Unused interlockings -->
+  <!-- <OSLocation Name="ALLIED" UpdateArrow="false" Territory="NONE"/>
+	<OSLocation Name="ERIE" UpdateArrow="false" Territory="NONE"/>
+	<OSLocation Name="F INT" UpdateArrow="false" Territory="NONE"/>
+	<OSLocation Name="JERVIS" UpdateArrow="false" Territory="NONE"/>
+	<OSLocation Name="LACK" UpdateArrow="false" Territory="NONE"/>
+	<OSLocation Name="PELHAM DRAW" UpdateArrow="false" Territory="NONE"/>
+	<OSLocation Name="POINT" UpdateArrow="false" Territory="NONE"/>
+	<OSLocation Name="SECAUCUS" UpdateArrow="false" Territory="NONE"/>
+	<OSLocation Name="SIX" UpdateArrow="false" Territory="NONE"/>
+	<OSLocation Name="TEN" UpdateArrow="false" Territory="NONE"/>
+	<OSLocation Name="WSSY" UpdateArrow="false" Territory="NONE"/> -->
+
+  <!-- Hudson Locations -->
+  <!-- Disabled  OS locations
+	<OSLocation Name="RHINECLIFF" ArrowCode="RHI" ArrowType="BOTH" Territory="HUDSON"/>
+	<OSLocation Name="HUDSON" ArrowCode="HUD" ArrowType="BOTH" Territory="HUDSON"/>
+	<OSLocation Name="ALBANY RENSE" ArrowCode="ALB" ArrowType="BOTH" Territory="HUDSON"/>
+	<OSLocation Name="SCHENECTADY" ArrowCode="SDY" ArrowType="BOTH" Territory="HUDSON"/> -->
+
+  <!-- Standard Hudson OS locations-->
+  <OSLocation Name="CP-89" ArrowCode="XRH" ArrowType="BOTH" Territory="HUDSON"/>
+  <OSLocation Name="CP-103" ArrowCode="X03" ArrowType="BOTH" Territory="HUDSON"/>
+  <OSLocation Name="CP-124" ArrowCode="X24" ArrowType="BOTH" Territory="HUDSON"/>
+  <OSLocation Name="CP-156" ArrowCode="XN4" ArrowType="BOTH" Territory="HUDSON"/>
+  <OSLocation Name="CP-169" ArrowCode="XHF" ArrowType="BOTH" Territory="HUDSON"/>
+
+  <!--
+    ************************************************************************
+      Valid railroad companies for Arrow
+    ************************************************************************
+    *************************************************************************
+    This is a list of the specific trains that will be passed to Arrow for
+    updating OS Times.  If empty, all trains will be passed.
+    *************************************************************************
+    UN-2179 add CDOT
+    *************************************************************************
+    -->
+  <ArrowRRCompany Name="Amtrak"></ArrowRRCompany>
+  <ArrowRRCompany Name="CDOT"></ArrowRRCompany>
+  <ArrowRRCompany Name="MARC"></ArrowRRCompany>
+  <ArrowRRCompany Name="NJT">
+    <Trains>7162</Trains>
+    <Trains>7163</Trains>
+    <Trains>7165</Trains>
+    <Trains>7170</Trains>
+    <Trains>7171</Trains>
+    <Trains>7172</Trains>
+    <Trains>7173</Trains>
+    <Trains>7174</Trains>
+    <Trains>7181</Trains>
+    <Trains>7182</Trains>
+    <Trains>7184</Trains>
+  </ArrowRRCompany>
+  <!--
+    *************************************************************************
+      Valid origin / destination codes for Arrow consist information
+
+        The ConsistLocation entries specify valid origin / destination pairs 
+        for car and engine consist from Arrow.
+    *************************************************************************
+    -->
+  <!-- Northeast Corridor Trains (NE Direct, Metroliners, Acela Express, Acela Regional -->
+  <Territory Name="CWEST">
+    <OriginDestination Origin="NPN" Destination="NYP"/>
+    <OriginDestination Origin="NPN" Destination="NHV"/>
+    <OriginDestination Origin="NPN" Destination="BOS"/>
+    <OriginDestination Origin="NPN" Destination="SPG"/>
+    <OriginDestination Origin="RVR" Destination="NYP"/>
+    <OriginDestination Origin="RVR" Destination="NHV"/>
+    <OriginDestination Origin="RVR" Destination="BOS"/>
+    <OriginDestination Origin="RVR" Destination="SPG"/>
+    <OriginDestination Origin="WAS" Destination="NYP"/>
+    <OriginDestination Origin="WAS" Destination="NHV"/>
+    <OriginDestination Origin="WAS" Destination="BOS"/>
+    <OriginDestination Origin="WAS" Destination="SPG"/>
+    <OriginDestination Origin="PHL" Destination="NYP"/>
+    <OriginDestination Origin="PHL" Destination="NHV"/>
+    <OriginDestination Origin="PHL" Destination="SPG"/>
+    <OriginDestination Origin="PHL" Destination="BOS"/>
+    <OriginDestination Origin="CHI" Destination="NYP"/>
+    <!-- New Orleans Trains -->
+    <OriginDestination Origin="ATL" Destination="NYP"/>
+    <OriginDestination Origin="NOL" Destination="NYP"/>
+    <!-- Florida Trains -->
+    <OriginDestination Origin="JAX" Destination="NYP"/>
+    <OriginDestination Origin="MIA" Destination="NYP"/>
+    <!-- Charlotte Trains -->
+    <OriginDestination Origin="CLT" Destination="NYP"/>
+    <!-- Lynchburg Trains -->
+    <OriginDestination Origin="LYH" Destination="BOS"/>
+    <OriginDestination Origin="LYH" Destination="NYP"/>
+    <!-- Norfolk Trains -->
+    <OriginDestination Origin="NFK" Destination="BOS"/>
+    <OriginDestination Origin="NFK" Destination="NYP"/>
+    <!-- Savannah Trains -->
+    <OriginDestination Origin="SAV" Destination="NYP"/>
+    <!-- Keystone Trains -->
+    <OriginDestination Origin="PHL" Destination="NWK"/>
+    <OriginDestination Origin="HAR" Destination="NYP"/>
+    <OriginDestination Origin="PGH" Destination="NYP"/>
+    <!-- Vermont Trains -->
+    <OriginDestination Origin="WAS" Destination="SAB"/>
+  </Territory>
+  <Territory Name="PSCC">
+    <OriginDestination Origin="NPN" Destination="NYP"/>
+    <OriginDestination Origin="NPN" Destination="NHV"/>
+    <OriginDestination Origin="NPN" Destination="BOS"/>
+    <OriginDestination Origin="NPN" Destination="SPG"/>
+    <OriginDestination Origin="RVR" Destination="NYP"/>
+    <OriginDestination Origin="RVR" Destination="NHV"/>
+    <OriginDestination Origin="RVR" Destination="BOS"/>
+    <OriginDestination Origin="RVR" Destination="SPG"/>
+    <OriginDestination Origin="WAS" Destination="NYP"/>
+    <OriginDestination Origin="WAS" Destination="NHV"/>
+    <OriginDestination Origin="WAS" Destination="BOS"/>
+    <OriginDestination Origin="WAS" Destination="SPG"/>
+    <OriginDestination Origin="PHL" Destination="NYP"/>
+    <OriginDestination Origin="PHL" Destination="NHV"/>
+    <OriginDestination Origin="PHL" Destination="SPG"/>
+    <OriginDestination Origin="PHL" Destination="BOS"/>
+    <OriginDestination Origin="NYP" Destination="NHV"/>
+    <OriginDestination Origin="NYP" Destination="SPG"/>
+    <OriginDestination Origin="NYP" Destination="BOS"/>
+    <OriginDestination Origin="CHI" Destination="NYP"/>
+    <!-- New Orleans Trains -->
+    <OriginDestination Origin="ATL" Destination="NYP"/>
+    <OriginDestination Origin="NOL" Destination="NYP"/>
+    <!-- Florida Trains -->
+    <OriginDestination Origin="JAX" Destination="NYP"/>
+    <OriginDestination Origin="MIA" Destination="NYP"/>
+    <!-- Charlotte Trains -->
+    <OriginDestination Origin="CLT" Destination="NYP"/>
+    <!-- Lynchburg Trains -->
+    <OriginDestination Origin="LYH" Destination="BOS"/>
+    <OriginDestination Origin="LYH" Destination="NYP"/>
+    <!-- Norfolk Trains -->
+    <OriginDestination Origin="NFK" Destination="BOS"/>
+    <OriginDestination Origin="NFK" Destination="NYP"/>
+    <!-- Savannah Trains -->
+    <OriginDestination Origin="SAV" Destination="NYP"/>
+    <!-- Keystone Trains -->
+    <OriginDestination Origin="PHL" Destination="NWK"/>
+    <OriginDestination Origin="HAR" Destination="NYP"/>
+    <OriginDestination Origin="PGH" Destination="NYP"/>
+    <!-- Vermont Trains -->
+    <OriginDestination Origin="WAS" Destination="SAB"/>
+  </Territory>
+  <!-- Northeast Corridor Trains (NE Direct, Metroliners, Acela Express, Acela Regional -->
+  <Territory Name="NED"> <!-- section added with NED-290 -->
+    <!-- NE Corridor Trains -->
+    <OriginDestination Origin="NPN" Destination="BOS"/>
+    <OriginDestination Origin="NPN" Destination="SPG"/>
+    <OriginDestination Origin="RVR" Destination="BOS"/>
+    <OriginDestination Origin="RVR" Destination="SPG"/>
+    <OriginDestination Origin="WAS" Destination="BOS"/>
+    <OriginDestination Origin="WAS" Destination="SPG"/>
+    <OriginDestination Origin="PHL" Destination="SPG"/>
+    <OriginDestination Origin="PHL" Destination="BOS"/>
+    <OriginDestination Origin="NHV" Destination="SPG"/>
+    <OriginDestination Origin="NYP" Destination="SPG"/>
+    <OriginDestination Origin="NYP" Destination="BOS"/>
+    <OriginDestination Origin="NHV" Destination="BOS"/>
+    <OriginDestination Origin="ALB" Destination="BOS"/>
+
+    <!-- Lynchburg Trains -->
+    <OriginDestination Origin="LYH" Destination="BOS"/>
+    <!-- Norfolk Trains -->
+    <OriginDestination Origin="NFK" Destination="BOS"/>
+    <!-- Vermont Trains -->
+    <OriginDestination Origin="WAS" Destination="SAB"/>
+    <OriginDestination Origin="NHV" Destination="SAB"/>
+  </Territory>
+  <Territory Name="SED">
+    <!-- NE Corridor Trains -->
+    <OriginDestination Origin="NPN" Destination="NYP"/>
+    <OriginDestination Origin="NPN" Destination="NHV"/>
+    <OriginDestination Origin="NPN" Destination="BOS"/>
+    <OriginDestination Origin="NPN" Destination="SPG"/>
+    <OriginDestination Origin="RVR" Destination="NYP"/>
+    <OriginDestination Origin="RVR" Destination="NHV"/>
+    <OriginDestination Origin="RVR" Destination="BOS"/>
+    <OriginDestination Origin="RVR" Destination="SPG"/>
+    <OriginDestination Origin="WAS" Destination="NYP"/>
+    <OriginDestination Origin="WAS" Destination="NHV"/>
+    <OriginDestination Origin="WAS" Destination="BOS"/>
+    <OriginDestination Origin="WAS" Destination="SPG"/>
+    <OriginDestination Origin="PHL" Destination="NYP"/>
+    <OriginDestination Origin="PHL" Destination="NHV"/>
+    <OriginDestination Origin="PHL" Destination="SPG"/>
+    <OriginDestination Origin="PHL" Destination="BOS"/>
+    <OriginDestination Origin="CHI" Destination="NYP"/>
+
+    <!-- Keystone Trains -->
+    <OriginDestination Origin="HAR" Destination="PHL"/>
+    <OriginDestination Origin="HAR" Destination="NYP"/>
+    <OriginDestination Origin="PGH" Destination="NYP"/>
+
+    <!-- New Orleans Trains -->
+    <OriginDestination Origin="ATL" Destination="NYP"/>
+    <OriginDestination Origin="NOL" Destination="NYP"/>
+    <!-- Florida Trains -->
+    <OriginDestination Origin="JAX" Destination="NYP"/>
+    <OriginDestination Origin="MIA" Destination="NYP"/>
+    <!-- Charlotte Trains -->
+    <OriginDestination Origin="CLT" Destination="NYP"/>
+    <!-- Lynchburg Trains -->
+    <OriginDestination Origin="LYH" Destination="BOS"/>
+    <OriginDestination Origin="LYH" Destination="NYP"/>
+    <!-- Norfolk Trains -->
+    <OriginDestination Origin="NFK" Destination="BOS"/>
+    <OriginDestination Origin="NFK" Destination="NYP"/>
+    <!-- Savannah Trains -->
+    <OriginDestination Origin="SAV" Destination="NYP"/>
+    <!-- Vermont Trains -->
+    <OriginDestination Origin="WAS" Destination="SAB"/>
+    <!-- MARC Trains -->
+    <OriginDestination Origin="WAS" Destination="BAL"/>
+    <OriginDestination Origin="WAS" Destination="PRV"/>
+    <OriginDestination Origin="WAS" Destination="MSA"/>
+    <OriginDestination Origin="MSA" Destination="BAL"/>
+    <OriginDestination Origin="BAL" Destination="PRV"/>
+  </Territory>
+
+  <Territory Name="CND">
+    <OriginDestination Origin="CHI" Destination="PNT"/>
+    <OriginDestination Origin="CHI" Destination="NYP"/>
+    <OriginDestination Origin="NOL" Destination="JAN"/>
+    <OriginDestination Origin="JAN" Destination="NOL"/>
+    <OriginDestination Origin="CDL" Destination="CHI"/>
+    <OriginDestination Origin="NOL" Destination="CHI"/>
+    <OriginDestination Origin="NOL" Destination="GWD"/>
+    <OriginDestination Origin="CDL" Destination="MEM"/>
+  </Territory>
+
+  <Territory Name="MID">
+    <OriginDestination Origin="CHI" Destination="PNT"/>
+    <OriginDestination Origin="PTH" Destination="BTL"/>
+    <OriginDestination Origin="BTL" Destination="CHI"/>
+    <OriginDestination Origin="CHI" Destination="BTL"/>
+    <OriginDestination Origin="BTL" Destination="PNT"/>
+  </Territory>
+
+  <!--
+    *************************************************************************
+      Engine, Car and Other Codes
+      These entries identify the type of equipment by the Arrow equipment
+      type field, which identifies the model of the equipment.
+      
+      Equipment type "AE", for example,  specifies an "AEM7" locomotive.
+
+        The list contains engine codes and cab car codes
+    *************************************************************************
+    -->
+  <EngineType>AE</EngineType>
+  <EngineType>BD</EngineType>
+  <EngineType>BH</EngineType>
+  <EngineType>BP</EngineType>
+  <EngineType>EM</EngineType>
+  <EngineType>FP</EngineType>
+  <EngineType>GC</EngineType>
+  <EngineType>LP</EngineType>
+  <EngineType>NL</EngineType>
+  <EngineType>EH</EngineType>
+  <EngineType>ES</EngineType>
+  <EngineType>EP</EngineType>
+  <CabCarType>CC</CabCarType>
+
+</ArrowConfiguration>

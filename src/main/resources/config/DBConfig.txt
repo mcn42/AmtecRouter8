@@ -1,0 +1,52 @@
+##############################################################################
+# DATABASE TYPE PARAMETERS
+##############################################################################
+# The following 2 parameters are required for each database type:
+# <database type>.driver=<name of ODBC driver>
+# <database type>.defaultURL=<default url text used when invoking the driver>
+##############################################################################
+
+# For Sybase databases:
+SYBASE.driver=com.sybase.jdbc2.jdbc.SybDriver
+SYBASE.defaultURL=sybase:Tds:172.18.60.55:5100?ServiceName=
+
+# For Access databases:
+ACCESS.driver=sun.jdbc.odbc.JdbcOdbcDriver
+ACCESS.defaultURL=odbc:
+
+# For MySQL databases:
+#MYSQL.driver=sun.jdbc.odbc.JdbcOdbcDriver
+#MYSQL.defaultURL=odbc:
+MYSQL.driver=com.mysql.cj.jdbc.Driver
+MYSQL.defaultURL=jdbc:mysql:
+
+##############################################################################
+
+
+##############################################################################
+#LOGICAL DATABASE PARAMETERS
+##############################################################################
+# The following 4 entries are required for each logical database:
+# <logical database name>.externalName=<external or ODBC configuration name>
+# <logical database name>.type=<type (must be one of the above database types)
+# <logical database name>.user=<user name used when connecting>
+# <logical database name>.password=<password user when connecting>
+# The following entry is optional for each logical database:
+# <logical database name>.URL=<url text used when invoking the driver 
+#								for this database>
+#
+# One set of 4 or 5 entries is required for each logical database.
+# Each logical database may contain any number of database tables, views, etc.
+##############################################################################
+
+# For the AMTRAK-RDT database:
+#AMTRAK-RDT.externalName=RDTdata?autoReconnect=true&maxReconnects=10&initialTimeout=2
+AMTRAK-RDT.externalName=RDTdata
+AMTRAK-RDT.type=MYSQL
+AMTRAK-RDT.user=true_5
+AMTRAK-RDT.password=tester5
+AMTRAK-RDT.URL=mysql://localhost:3306/
+//jdbc:mysql://[hostname][:port]/[dbname][?param1=value1][&param2=value2].....
+
+
+##############################################################################

@@ -1,0 +1,535 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
+ ***********************************************************************************
+   NJTInterface.xsd
+    
+    Contains the XML Schema definitions for messages
+    between Amtrak (PSCC and CETC) and NJT 
+    
+    The following messages are defined:
+		
+	** NJT / Interface Message **
+    	InitConnection
+		DevStatus
+		TrainStatus
+    
+    Copyright (c) 2004, 2005, 2009  Amtrak  
+
+    
+    Modification History:
+		08Jun2004 JRH   Added and revised the DevStatus message
+    	02May2005 JRH   Added the InitConnection message
+    					Added Time attribute to all messages.
+    	24Apr2009 RDJP	Replaced <xs:sequence> indicator with <xs:choice> 
+    					 in DeviceStatus message to allow device types 
+    					 to appear in any order
+  	  					Added type="Status" to Bridge device type
+    					Revised schema to match data currently sent to NJT:
+    						Added "KN" railroad company
+    						Added "Active" and "Scheduled" as valid status for Train
+    						Changed direction restrictions from E,W,S,N 
+    						 to EAST, WEST, SOUTH, NORTH
+    					Added simple type DateTimeOrTime and employed in message headers
+    					Added TestDataFile element
+    	09Sep2009 RDJP Added Registration message.  InitConnection is deprecated. 
+  	    12Dec2012 AAD	Router: Change Schema NJTInterface.xsd for Signal In Time
+        09/05/2017 BB/RP SPR-U598 Modifications for unit testing receiving data from NJT
+       											
+ ***********************************************************************************
+-->
+<xs:schema elementFormDefault="unqualified" xml:lang="EN" jxb:version="1.0"
+
+	 	   xmlns:jxb="http://java.sun.com/xml/ns/jaxb" 
+
+		   xmlns:xs="http://www.w3.org/2001/XMLSchema">
+	<!--**************************************************************
+		 Registration Message
+		 
+		 Sent by the receiving system when the connection is established.  Specifies the 
+		 interlockings the receiving system is interested in receiving.
+
+		 SPR U165: This emssage is not currently being used.
+     		 
+		 Attributes:
+			SeqNo:  counter (included for consistency, should always be "1").  
+			Origin:  defines who originated the message (CWest, PSCC, NJT).
+      	 	Time:  defines when the message was originated.
+      	 	StatusMessageType: specifies types of messages to send to the receiver
+			
+		 Elements:
+			Intlg (1-n) - A list of interlockings the receiving system is 
+							requesting data for.
+		
+		 09Sep2009 Added as a replacement for InitConnection message. 
+			
+		 **************************************************************-->
+	<xs:element name="Registration">
+		<xs:annotation>
+		    <xs:appinfo>
+				<jxb:bindings
+
+					xmlns:jxb="http://java.sun.com/xml/ns/jaxb"
+					xmlns:xs="http://www.w3.org/2001/XMLSchema"
+					xmlns:xjc="http://java.sun.com/xml/ns/jaxb/xjc">
+
+					<jxb:globalBindings generateValueClass="false" >
+
+						<jxb:javaType name="java.util.Calendar" xmlType="xs:dateTime"
+							parseMethod="javax.xml.bind.DatatypeConverter.parseDateTime"
+							printMethod="javax.xml.bind.DatatypeConverter.printDateTime"
+						/>
+						<jxb:javaType name="java.util.Calendar" xmlType="xs:date"
+							parseMethod="javax.xml.bind.DatatypeConverter.parseDate"
+							printMethod="javax.xml.bind.DatatypeConverter.printDate"
+						/>
+						<jxb:javaType name="java.util.Calendar" xmlType="xs:time"
+							parseMethod="javax.xml.bind.DatatypeConverter.parseTime"
+							printMethod="javax.xml.bind.DatatypeConverter.printTime"
+						/>
+					</jxb:globalBindings>
+				</jxb:bindings>
+		    </xs:appinfo>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence maxOccurs="unbounded">
+				<xs:element name="Intlg">
+					<xs:complexType>
+						<xs:attribute name="Name" type="xs:string" use="required"/>
+					</xs:complexType>
+				</xs:element>
+			</xs:sequence>
+			<xs:attribute name="SeqNo" type="xs:long" use="required"/>
+			<xs:attribute name="Origin" type="xs:string" use="required"/>
+			<xs:attribute name="Time" use="required"/>
+			<xs:attribute name="StatusMessageType" use="required">
+				<xs:simpleType>
+					<xs:restriction base="xs:NMTOKEN">
+						<xs:enumeration value="D"/>
+						<xs:enumeration value="T"/>
+						<xs:enumeration value="B"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:attribute>
+		</xs:complexType>
+	</xs:element>
+	<!--**************************************************************
+		 InitConnection Message
+		 
+		 09Sep2009 - Deprecated in favor of Registration message.
+		 
+		 Sent by the receiving system when the connection is established.  Specifies the interlockings the receiving system is
+     	 interested in receiving.
+     		 
+		 Attributes:
+			SeqNo:  counter (included for consistancy, should always be "1").  
+			Origin:  defines who originated the message (CWest, PSCC, NJT).
+      	 Time:  defines when the message was originated.
+      	 	StatusMessageType: specifies types of messages to send to the receiver
+			
+		 Elements:
+			Intlg (1-n) - A list of interlockings the receiving system is requesting data for.
+		
+		24Apr2009 changed time attribute type to DateTimeOrTime 
+			
+		 **************************************************************-->
+	<xs:element name="InitConnection">
+		<xs:complexType>
+			<xs:sequence maxOccurs="unbounded">
+				<xs:element name="Intlg">
+					<xs:complexType>
+						<xs:attribute name="Name" type="xs:string" use="required"/>
+					</xs:complexType>
+				</xs:element>
+			</xs:sequence>
+			<xs:attribute name="SeqNo" type="xs:long" use="required"/>
+			<xs:attribute name="Origin" type="xs:string" use="required"/>
+			<xs:attribute name="Time" type="xs:dateTime" use="required"/>
+			<xs:attribute name="StatusMessageType" use="optional">
+				<xs:simpleType>
+					<xs:restriction base="xs:NMTOKEN">
+						<xs:enumeration value="D"/>
+						<xs:enumeration value="T"/>
+						<xs:enumeration value="B"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:attribute>
+		</xs:complexType>
+	</xs:element>
+	<!--**************************************************************
+		 DeviceStatus Message
+		 Provides the status of devices.  There are two variants of this message. 
+		 When the connection is established, a message that specifies the status for
+		 all devices will be sent out with a sequence number of 0.  There after, messages
+		 will be sent out when a device changes status.  Note that a message may have
+		 statuses for more than one device in it.
+		 
+		 Attributes:
+			SeqNo:  counter that is incremented with each device status message.  Can be
+					   used to detected dropped messages or other problems.  
+			Origin:  defines who originated the message (CWest, PSCC, NJT).
+      Time:  defines when the message was originated.
+	
+			
+		 Elements:
+			Signal (occurs 0-n times) - status of signals (see Status definition)
+			Switch (occurs 0-n times) - status of switches (see Status definition)
+			Circuit (occurs 0-n times) - status of track circuits (see Status definition)
+			Traffic (occurs 0-n times) - status of traffic (see Status definition)
+			ExitBlock (occurs 0-n times) - status of exit blocks
+			TrackBlock (occurs 0-n times) - status of track blocks
+			Bridge (occurs 0-n times) - status of a bridge
+			
+		24Apr2009 replaced <xs:sequence> with <xs:choice> to remove order constraint
+		24Apr2009 changed time attribute type to DateTimeOrTime
+			
+		 **************************************************************-->
+	<xs:element name="DeviceStatus">
+		<xs:complexType>
+			<xs:choice minOccurs="0" maxOccurs="unbounded">
+				<!-- Signals -->
+				<!-- Flags 
+					   C - signal is clear (traffic may proceed)
+					   I- signal is in time (time running)
+					   F - signal is fleeted
+					   B -signal is blocked
+					   X- signal is not indicating.
+				-->
+				<xs:element name="Signal" >
+					<xs:complexType >
+ 						<xs:attribute name="Id" type="xs:string" use="required"/>
+						<xs:attribute name="Flags" type="xs:string" use="required"/>
+					</xs:complexType>  
+				</xs:element> <!-- minOccurs="0" maxOccurs="unbounded" -->
+				<!-- Switches -->
+				<!-- Flags
+						N - switch is in normal correspondence
+						R - switch is in reverse correspondence
+						L - switch is locked.
+						B - switch is blocked
+						X - switch is not indicating
+				-->
+				<xs:element name="Switch" > <!-- minOccurs="0" maxOccurs="unbounded" -->
+					<xs:complexType >
+ 						<xs:attribute name="Id" type="xs:string" use="required"/>
+						<xs:attribute name="Flags" type="xs:string" use="required"/>
+					</xs:complexType>  
+				</xs:element> 
+				 <!-- minOccurs="0" maxOccurs="unbounded" -->
+				<!-- Track Circuit -->
+				<!-- Statuses:
+						O - occupied
+						X - circuit is not indicating.
+				-->
+				<xs:element name="Circuit" > <!-- minOccurs="0" maxOccurs="unbounded" -->
+				<xs:complexType >
+ 						<xs:attribute name="Id" type="xs:string" use="required"/>
+						<xs:attribute name="Flags" type="xs:string" use="required"/>
+					</xs:complexType>  
+				</xs:element> 
+				<!-- Traffic -->
+				<!-- Statuses:
+						E - traffic is east / north
+						X - traffic is not indicating
+				-->
+				<xs:element name="Traffic" > <!-- minOccurs="0" maxOccurs="unbounded" -->
+					<xs:complexType >
+ 						<xs:attribute name="Id" type="xs:string" use="required"/>
+						<xs:attribute name="Flags" type="xs:string" use="required"/>
+					</xs:complexType>  
+				</xs:element> 
+				<!-- Exit block -->
+				<!-- Statuses:
+						B - exit  is blocked
+						X - exit is not indicating
+				-->
+				<xs:element name="ExitBlock" > <!-- minOccurs="0" maxOccurs="unbounded" -->
+					<xs:complexType >
+ 						<xs:attribute name="Id" type="xs:string" use="required"/>
+						<xs:attribute name="Flags" type="xs:string" use="required"/>
+					</xs:complexType>
+				</xs:element> 
+				<!-- track block -->
+				<!-- Statuses:
+						B - track  is blocked
+						X - exit is not indicating
+				-->
+				<xs:element name="TrackBlock" > <!-- minOccurs="0" maxOccurs="unbounded" -->
+				<xs:complexType >
+ 						<xs:attribute name="Id" type="xs:string" use="required"/>
+						<xs:attribute name="Flags" type="xs:string" use="required"/>
+					</xs:complexType>
+				</xs:element>
+				<!-- Interlocking track block -->
+				<!-- Statuses:
+						B - track  is blocked
+						X - exit is not indicating
+				-->
+				<xs:element name="InterlockingTrackBlock" > <!-- minOccurs="0" maxOccurs="unbounded" -->
+				<xs:complexType >
+ 						<xs:attribute name="Id" type="xs:string" use="required"/>
+						<xs:attribute name="Flags" type="xs:string" use="required"/>
+					</xs:complexType>
+				</xs:element>
+				<!-- Bridge -->
+				<!-- Statuses:
+						U - bridge is unlocked.
+						O - bridge is opened
+						X - bridge is not indicating
+						
+					24Apr2009 - added type="Status"
+				-->
+				<xs:element name="Bridge" > <!-- minOccurs="0" maxOccurs="unbounded" -->
+				<xs:complexType >
+ 						<xs:attribute name="Id" type="xs:string" use="required"/>
+						<xs:attribute name="Flags" type="xs:string" use="required"/>
+					</xs:complexType>
+				</xs:element>
+			</xs:choice>
+			<xs:attribute name="SeqNo" type="xs:long" use="required"/>
+			<xs:attribute name="Origin" type="xs:string" use="required"/>
+			<xs:attribute name="Time" type="xs:time" use="required"/>
+		</xs:complexType>
+	</xs:element>
+	<!--**************************************************************
+		 TrainStatus Message
+		 Provides the status of one or more trains  There are two variants of this message. 
+		 When the connection is established, a message that specifies the status for
+		 all active trains will be sent out with a sequence number of 0.  There after, messages
+		 will be sent out when a train's state changes.  Note that a message may have
+		 statuses for more than one train in it.
+		 
+		 Attributes:
+			SeqNo:  counter that is incremented with each device status message.  Can be
+					   used to detected dropped messages or other problems.  
+			Origin:  defines who originated the message (CWest, PSCC, NJT).
+      Time:  defines when the message was originated.
+		
+		 Elements:
+			Train (1-n) - the status for one or more trains.
+
+		24Apr2009 changed time attribute type to DateTimeOrTime 
+			
+		 **************************************************************-->
+	<xs:element name="TrainStatus">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="Train" maxOccurs="unbounded"/>
+			</xs:sequence>
+			<xs:attribute name="SeqNo" type="xs:long" use="required"/>
+			<xs:attribute name="Origin" type="xs:string" use="required"/>
+			<xs:attribute name="Time" type="xs:dateTime" use="required"/>
+		</xs:complexType>
+	</xs:element>
+	<!--**************************************************************
+	 Train Element
+	 Provides the status of one train.
+	 
+	 Attributes:
+		UniqueId -  a string providing a unique id for this train that survives name changes and
+						other corrections.
+		Id -  the train number
+		RR - the railroad company 
+		Delete - an optional flag.  If present and true, the sending system is deleting this train.
+		RunDate - the date this train runs on.
+		Status - the status of the train.
+		Dir - the directionof the train
+		EntryTime - the time the train entered the territory
+		ExitTime - the time the train exited the territory
+		
+	 Elements:
+		Consist - the train consist
+		Crew - the train crew
+		ScheduleTime - a list of schedule times for the train
+		OSTime - a list of actual times for the train
+		ReportTime - the time the train was reported to the system.
+		Circuit - a list of the circuits the train is occupying.  The first element is the head of the train,
+				  the last is the tail.
+		
+	 **************************************************************-->
+	<xs:element name="Train">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="Consist" type="TrainConsist" minOccurs="0"/>
+				<xs:element name="Crew" type="Crew" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element name="ScheduleTime" type="OSTime" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element name="OSTime" type="OSTime" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element name="ReportTime" type="OSTime" minOccurs="0"/>
+				<xs:element name="Circuit" minOccurs="0">
+					<xs:complexType>
+						<xs:attribute name="Id" type="xs:string" use="required"/>
+					</xs:complexType>
+				</xs:element>
+			</xs:sequence>
+			<xs:attribute name="UniqueId" type="xs:string" use="optional"/>
+			<xs:attribute name="Id" type="xs:string" use="required"/>
+			<xs:attribute name="RR" use="required">
+				<xs:simpleType>
+					<xs:restriction base="xs:NMTOKEN">
+						<xs:enumeration value="Amtrak"/>
+						<xs:enumeration value="LIRR"/>
+						<xs:enumeration value="NJT"/>
+						<xs:enumeration value="SEPTA"/>
+						<xs:enumeration value="Other"/>
+						<xs:enumeration value="Unknown"/>
+						<xs:enumeration value="KN"/>
+						<!-- 24Apr2009 added values -->
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:attribute>
+			<xs:attribute name="Delete" type="xs:boolean" default="false"/>
+			<xs:attribute name="RunDate" type="xs:date" use="optional"/>
+			<xs:attribute name="Status" use="optional">
+				<xs:simpleType>
+					<xs:restriction base="xs:NMTOKEN">
+						<xs:enumeration value="Entered"/>
+						<xs:enumeration value="Exited"/>
+						<xs:enumeration value="Reported"/>
+						<xs:enumeration value="Active"/>
+						<xs:enumeration value="Scheduled"/>
+						<!-- 24Apr2009 added values -->
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:attribute>
+			<xs:attribute name="Dir" use="optional">
+				<xs:simpleType>
+					<xs:restriction base="xs:NMTOKEN">
+						<xs:enumeration value="N"/>
+						<xs:enumeration value="S"/>
+						<xs:enumeration value="E"/>
+						<xs:enumeration value="W"/>
+						<xs:enumeration value="NORTH"/>
+						<xs:enumeration value="SOUTH"/>
+						<xs:enumeration value="EAST"/>
+						<xs:enumeration value="WEST"/>
+						<!-- 24Apr2009 deprecated values, do not use -->
+						<!-- 24Apr2009 replacement values -->
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:attribute>
+			<xs:attribute name="EntryTime" type="xs:dateTime" use="optional"/>
+			<xs:attribute name="ExitTime" type="xs:dateTime" use="optional"/>
+		</xs:complexType>
+	</xs:element>
+	<!--**************************************************************
+	 Consist complex type
+	 Provides the consist information for a train.
+	 
+	 Attributes:
+		NumEngines - the number of engines in the train.
+		NumCars - the number of cars in the train.
+		
+	 Elements:
+		n/a
+	 **************************************************************-->
+	<xs:complexType name="TrainConsist">
+		<xs:sequence>
+			<xs:element name="Engine" minOccurs="0" maxOccurs="unbounded">
+				<xs:complexType>
+					<xs:attribute name="Num" type="xs:string" use="required"/>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="Car" minOccurs="0" maxOccurs="unbounded">
+				<xs:complexType>
+					<xs:attribute name="Num" type="xs:string" use="required"/>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+		<xs:attribute name="NumEngines" type="xs:int" use="optional"/>
+		<xs:attribute name="NumCars" type="xs:int" use="optional"/>
+	</xs:complexType>
+	<!--**************************************************************
+	 Status complex type
+	 Provides the status information for a single device.
+	 
+	 Attributes:
+		Id - identifies the device
+		Flags - a set of characters encoding device state.
+		
+	 Elements:
+		n/a
+	 **************************************************************-->
+	<xs:complexType name="Status">
+		<xs:attribute name="Id" type="xs:string" use="required"/>
+		<xs:attribute name="Flags" type="xs:string" use="required"/>
+	</xs:complexType>
+	<!--**************************************************************
+	 DateTime or time simple type
+	 Allows either a date-time or time value.
+	 NOTE: DateTime is preferred; time is deprecated
+	 24Apr2009 Added
+	 **************************************************************-->
+	<xs:simpleType name="DateTimeOrTime">
+		<xs:union memberTypes="xs:dateTime xs:time"/>
+	</xs:simpleType>
+	<!--**************************************************************
+	 Crew complex type
+	 Provides information about a single crew member
+	 
+	 Attributes:
+		LastName - crew's last name
+		FirstName - crew's first name
+		MI - crew's middle initial
+		SignupTime - the time the crew signed on
+		SignupLoc - the location the crew signed on
+		SignoffLoc - the location where the crew will sign off
+		Craft - the craft. E - Engineer, C - Conductor.
+		
+	 Elements:
+		n/a
+	 **************************************************************-->
+	<xs:complexType name="Crew">
+		<xs:annotation>
+			<xs:documentation>Crew Information</xs:documentation>
+		</xs:annotation>
+		<xs:attribute name="LastName" type="xs:string" use="required"/>
+		<xs:attribute name="FirstName" type="xs:string" use="optional"/>
+		<xs:attribute name="MI" type="xs:string" use="optional"/>
+		<xs:attribute name="SignupTime" type="xs:dateTime" use="optional"/>
+		<xs:attribute name="SignupLoc" type="xs:string" use="optional"/>
+		<xs:attribute name="SignoffLoc" type="xs:string" use="optional"/>
+		<xs:attribute name="Craft" use="required">
+			<xs:simpleType>
+				<xs:restriction base="xs:NMTOKEN">
+					<xs:enumeration value="C"/>
+					<xs:enumeration value="E"/>
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:attribute>
+	</xs:complexType>
+	<!--**************************************************************
+	 OStime complex type
+	 Provides timing point information.
+	 
+	 Attributes:
+		Time - the time of the event.
+		Location - the location of the timing event.
+		Track - the track number at the location for the event.
+		Manual - if true, the time was generated manually.
+		
+	 Elements:
+		n/a
+	 **************************************************************-->
+	<xs:complexType name="OSTime">
+		<xs:annotation>
+			<xs:documentation>OS Time information</xs:documentation>
+		</xs:annotation>
+		<xs:attribute name="Time" type="xs:dateTime" use="required"/>
+		<xs:attribute name="Location" type="xs:string" use="required"/>
+		<xs:attribute name="Track" type="xs:string" use="optional"/>
+		<xs:attribute name="Manual" type="xs:boolean" default="false"/>
+	</xs:complexType>
+	<!--**************************************************************
+		Test data file containing any combination of the three message types
+		24Apr2009 added to facilitate testing and validation
+	 **************************************************************-->
+	<xs:element name="TestDataFile">
+		<xs:complexType>
+			<xs:choice minOccurs="0" maxOccurs="unbounded">
+				<xs:element ref="DeviceStatus" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="Registration" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="InitConnection" minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element ref="TrainStatus" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:choice>
+		</xs:complexType>
+	</xs:element>
+</xs:schema>

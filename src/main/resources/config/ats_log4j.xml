@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- 02/03/2022  BB  UN-2495 Update to log4j2 -->
+<Configuration status="warn" name="com.amtrak.cctip.ESBRouter">
+
+   <Appenders>
+      <!-- DEBUG Appender
+	     A rolling appender is used to limit the size of the debug log files.  Currently
+             limited to approximately 1500 MBytes (6 250Mbyte files)
+
+	     Note:  logs are stored in /usr/home/psccqa/router/debug
+	-->
+      <RollingFile name="DebugFile" fileName="/usr/home/psccqa/router/debug/esb_router_debug.log" filePattern="/usr/home/psccqa/router/debug/esb_router_debug.log.%i" immediateFlush="false">
+         <PatternLayout>
+            <Pattern>%d{dd MMMM HH:mm:ss} %-5p %c{1} : %m%n</Pattern>
+         </PatternLayout>
+         <Policies>
+            <SizeBasedTriggeringPolicy size="250 MB"/>
+         </Policies>
+         <DefaultRolloverStrategy max="6" fileIndex="min"/>
+      </RollingFile>
+
+      <!-- XML Appender
+	        A daily rolling appender is used to provide a daily history of the router
+                XML messages
+
+	        Note:  logs are stored in /usr/home/psccqa/router/info
+	-->
+      <RollingFile name="XMLFile" fileName="/usr/home/psccqa/router/info/esb_xml.log" filePattern="/usr/home/psccqa/router/info/esb_xml.log.%d{yyyy-MM-dd}">
+         <PatternLayout>
+            <Pattern>&lt;!-- %d{dd MMMM HH:mm:ss} %-5p %c{1} --&gt;%n%m%n</Pattern>
+         </PatternLayout>
+         <Policies>
+            <TimeBasedTriggeringPolicy interval="1"/>
+         </Policies>
+      </RollingFile>
+
+      <!-- "TAIL" Appender
+	     The TAIL appender is useful for watching the actions of the router while
+                 it is running - it is designed to be viewed with a tail -f.  It
+                 essentially provides an "info" view in a single file.  Now rotated daily
+	-->
+      <RollingFile name="TailFile" fileName="/usr/home/psccqa/router/esb_router_tail.log" filePattern="/usr/home/psccqa/router/esb_router_tail.log.%d{yyyy-MM-dd}">
+         <PatternLayout>
+            <Pattern>%d{dd MMM HH:mm:ss} %-5p %c{1} : %m%n</Pattern>
+         </PatternLayout>
+         <Policies>
+            <TimeBasedTriggeringPolicy interval="1"/>
+         </Policies>
+         <DefaultRolloverStrategy max="5" fileIndex="min"/>
+      </RollingFile>
+
+      <!-- INFO Appender
+	      A daily rolling appender is used to provide a daily history of the router
+	      activities
+
+	       Note:  logs are stored in /usr/home/psccqa/router/info
+	-->
+      <RollingFile name="InfoFile" fileName="/usr/home/psccqa/router/info/esb_router_info.log" filePattern="/usr/home/psccqa/router/info/esb_router_info.log.%d{yyyy-MM-dd}">
+         <PatternLayout>
+            <Pattern>%d{dd MMM HH:mm:ss} %-5p %c{1} : %m%n</Pattern>
+         </PatternLayout>
+         <Policies>
+            <TimeBasedTriggeringPolicy interval="1"/>
+         </Policies>
+         <DefaultRolloverStrategy max="15" fileIndex="min"/>
+      </RollingFile>
+
+      <!-- ERROR Appender
+	     A file appender is used to provide a history of all router errors.
+
+             Note:  The error log is stored in /usr/home/psccqa/router
+	-->
+      <RollingFile name="ErrorFile" fileName="/usr/home/psccqa/router/esb_router_error.log" filePattern="/usr/home/psccqa/router/esb_router_error.log.%d{yyyy-MM-dd}">
+         <PatternLayout>
+            <Pattern>%d{dd MMM HH:mm:ss} %-5p %c{1} : %m%n</Pattern>
+         </PatternLayout>
+         <Policies>
+            <SizeBasedTriggeringPolicy size="30MB"/>
+         </Policies>
+         <DefaultRolloverStrategy max="10" fileIndex="min"/>
+      </RollingFile>
+
+   </Appenders>
+
+   <Loggers>
+      <Logger name="com.amtrak.cctip.ESBRouter" level="info">
+         <AppenderRef ref="InfoFile" level="info"/>
+      </Logger>
+      <Logger name="com.amtrak.messagebean.beans.Log4JPrinter" level="info">
+         <AppenderRef ref="XMLFile" level="info"/>
+      </Logger>
+      <Logger name="com.amtrak.esb" level="debug">
+         <AppenderRef ref="DebugFile" level="debug"/>
+      </Logger>
+      <Logger name="com.amtrak.cctip" level="debug">
+         <AppenderRef ref="DebugFile" level="debug"/>
+      </Logger>
+      <Logger name="com.amtrak.messagebean.beans" level="debug">
+         <AppenderRef ref="DebugFile" level="debug"/>
+      </Logger>
+      <Logger name="com.amtrak.messagebean" level="debug">
+         <AppenderRef ref="DebugFile" level="debug"/>
+      </Logger>
+      <Logger name="com.amtrak.beans" level="debug">
+         <AppenderRef ref="DebugFile" level="debug"/>
+      </Logger>
+      <Logger name="com.amtrak.util" level="debug">
+         <AppenderRef ref="DebugFile" level="debug"/>
+      </Logger>
+      <Logger name="com.amtrak.cctip" level="debug">
+         <AppenderRef ref="DebugFile" level="debug"/>
+      </Logger>
+
+      <Root>
+         <AppenderRef ref="TailFile" level="info"/>
+         <AppenderRef ref="ErrorFile" level="error"/>
+      </Root>
+   </Loggers>
+
+</Configuration>
+
+

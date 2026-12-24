@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<PSCCConfiguration xmlns="http://amtrak.com/AmtrakConfiguration">
+	<!-- Number of days to keep trains in the RDT database -->
+	<RDTKeepTrains>7</RDTKeepTrains>
+  <!--
+  <ATSTrainDateAdjust Train="9450" RRCompany="Amtrak" ArrowDaysBack="1" LMSDaysBack="2"/>
+  <ATSTrainDateAdjust Train="54" RRCompany="Amtrak" ArrowDaysBack="3" LMSDaysBack="4"/>
+  -->
+</PSCCConfiguration>

@@ -1,0 +1,697 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSpy v2012 rel. 2 sp1 (http://www.altova.com) by AMTRAK DC (AMTRAK DC) -->
+<!-- edited with XML Spy v4.3 U (http://www.xmlspy.com) by Sunil (National Railroad Passenger Corp) -->
+<xs:schema xmlns:ota="http://www.opentravel.org/OTA/2003/05" 
+           xmlns:xs="http://www.w3.org/2001/XMLSchema" 
+           xmlns="http://www.amtrak.com/schema/2006/01/01" 
+           targetNamespace="http://www.amtrak.com/schema/2006/01/01" 
+           elementFormDefault="qualified" attributeFormDefault="unqualified" version="1.007">
+	<xs:import namespace="http://www.opentravel.org/OTA/2003/05" schemaLocation="OTA_CommonTypes.xsd"/>
+	<xs:attributeGroup name="PassRiderGroup">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Used to provide PassRider information</xs:documentation>
+		</xs:annotation>
+		<xs:attribute name="PassNumber" type="PassNumberType" use="required"/>
+		<xs:attribute name="PassType" type="PassType" use="required"/>
+	</xs:attributeGroup>
+	<xs:simpleType name="Alpha">
+		<xs:annotation>
+			<xs:documentation>Alpha Characters</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:pattern value="([a-z,A-Z]*)"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="AlphaNumeric">
+		<xs:annotation>
+			<xs:documentation>Alpha Numeric Characters</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:pattern value="([0-9,a-z,A-Z]*)"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="Numeric">
+		<xs:annotation>
+			<xs:documentation>Numeric Characters</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:pattern value="([0-9]*)"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="AlphaLength2">
+		<xs:annotation>
+			<xs:documentation>Used for an Alpha String, length 2</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:pattern value="[a-zA-Z]{2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="AlphaNumericStringLength1to3">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Used forAlpha-Numeric Strings, length 1 to 3</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:pattern value="[0-9a-zA-Z]{1,3}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="AlphaNumericStringLength1to20">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Used forAlpha-Numeric Strings, length 1 to 20</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:pattern value="[0-9a-zA-Z]{1,20}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="AlphaNumericStringLength2">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Used for Alpha-Numeric Strings, length 2</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:pattern value="[0-9a-zA-Z]{2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="AlphaNumericStringLength3">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Used for Alpha-Numeric Strings, length 3</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:pattern value="[0-9a-zA-Z]{3}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="BlackoutReasonType">
+		<xs:annotation>
+			<xs:documentation>Reasons for blackout</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="InvalidDateTime"/>
+			<xs:enumeration value="InvalidPassengerType"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="DirectionType">
+		<xs:annotation>
+			<xs:documentation>Indicates the Cardinal direction</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="ota:UpperCaseAlphaLength1to3"/>
+	</xs:simpleType>
+	<xs:simpleType name="EmailAddressType">
+		<xs:annotation>
+			<xs:documentation>Specified an email address</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string"/>
+		<!--
+			<xs:pattern value="([\.a-zA-Z0-9_-])+@([a-zA-Z0-9_-])+(([a-zA-Z0-9_-])*\.([a-zA-Z0-9_-])+)+"/>
+			</xs:restriction>
+			-->
+	</xs:simpleType>
+	<xs:simpleType name="EquipmentCodeType">
+		<xs:restriction base="ota:StringLength1to8"/>
+	</xs:simpleType>
+	<xs:simpleType name="NumericStringLength3">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Used for Numeric Strings, length 3</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:pattern value="[0-9]{3}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PassNumberType">
+		<xs:annotation>
+			<xs:documentation>Amtrak PassRider number</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:length value="12"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PassType">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Type of PassRider - Business, Personal , Reduced, Courtesy, Special etc</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="Business"/>
+			<xs:enumeration value="Personal"/>
+			<xs:enumeration value="Special"/>
+			<xs:enumeration value="Reduced"/>
+			<xs:enumeration value="Courtesy"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PrinterIDType">
+		<xs:annotation>
+			<xs:documentation>Indicates PrinterID</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:minLength value="4"/>
+			<xs:maxLength value="5"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="SearchType">
+		<xs:annotation>
+			<xs:documentation>Types of search</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="StartsWith"/>
+			<xs:enumeration value="EndsWith"/>
+			<xs:enumeration value="Contains"/>
+			<xs:enumeration value="Equals"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="SingleCharType">
+		<xs:annotation>
+			<xs:documentation>A single character</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:length value="1"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TicketNumberType">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Ticket number</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="15"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TicketTextStyleType">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Style of ticket text</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="Normal"/>
+			<xs:enumeration value="Bold"/>
+			<xs:enumeration value="Small"/>
+			<xs:enumeration value="OCR"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TicketTextHeightType">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Height of ticket text</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="Normal"/>
+			<xs:enumeration value="DoubleHigh"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TicketTextWidthType">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Width of ticket text</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="Normal"/>
+			<xs:enumeration value="DoubleWide"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TicketBarCodeWidthType">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Width of ticket bar code</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="Normal"/>
+			<xs:enumeration value="DoubleWide"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TicketDeliveryOptionType">
+		<xs:annotation>
+			<xs:documentation>Types of ticket delivery</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="TVM"/>
+			<xs:enumeration value="TOF"/>
+			<xs:enumeration value="TBM"/>
+			<xs:enumeration value="TBX"/>
+			<xs:enumeration value="TBC"/>
+			<xs:enumeration value="TML"/>
+			<xs:enumeration value="EML"/>
+			<xs:enumeration value="MMS"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TicketOutletType">
+		<xs:annotation>
+			<xs:documentation>Types of ticket outlets</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="AP"/>
+			<xs:enumeration value="AP3"/>
+			<xs:enumeration value="TBM"/>
+			<xs:enumeration value="TBX"/>
+			<xs:enumeration value="URP"/>
+			<xs:enumeration value="AGRR"/>
+			<xs:enumeration value="PAH"/>
+			<xs:enumeration value="OVR"/>
+			<xs:enumeration value="ELE"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TrainNumberType">
+		<xs:annotation>
+			<xs:documentation>Train number</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="ota:StringLength1to8"/>
+	</xs:simpleType>
+	<xs:simpleType name="TrainCrewType">
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="TNE"/>
+			<xs:enumeration value="OBS"/>
+			<xs:enumeration value="ALL"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="UnitCapacityType">
+		<xs:restriction base="ota:StringLength1to8"/>
+	</xs:simpleType>
+	<xs:simpleType name="UnitConditionCodeType">
+		<xs:restriction base="ota:StringLength1to8"/>
+	</xs:simpleType>
+	<xs:simpleType name="UnitNumberType">
+		<xs:annotation>
+			<xs:documentation>Train Unit number</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="ota:StringLength1to8"/>
+	</xs:simpleType>
+	<xs:simpleType name="StringLength0to1">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="0"/>
+			<xs:maxLength value="1"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="StringLength0to2">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="0"/>
+			<xs:maxLength value="2"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="StringLength0to3">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="0"/>
+			<xs:maxLength value="3"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="StringLength0to4">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="0"/>
+			<xs:maxLength value="4"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="StringLength1to6">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="6"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="StringLength1to7">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="7"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="StringLength1to8">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="8"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="StringLength0to10">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="0"/>
+			<xs:maxLength value="10"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="StringLength1to10">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="10"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="StringLength0to15">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="0"/>
+			<xs:maxLength value="15"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="StringLength0to30">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="0"/>
+			<xs:maxLength value="30"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="StringLength0to20">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="0"/>
+			<xs:maxLength value="20"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="StringLength1to20">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="20"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="StringLength0to50">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="0"/>
+			<xs:maxLength value="50"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="StringLength1to50">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="50"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="StringLength0to100">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="0"/>
+			<xs:maxLength value="100"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="StringLength1to256">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="256"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="StringLength1to100">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="100"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="AGRTierType">
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="CORE"/>
+			<xs:enumeration value="PRMR"/>
+			<xs:enumeration value="PLUS"/>
+			<xs:enumeration value="EXEC"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="EmailUseType">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="Personal"/>
+			<xs:enumeration value="Business"/>
+			<xs:enumeration value="Other"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PhoneUseType">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="Mobile"/>
+			<xs:enumeration value="Home"/>
+			<xs:enumeration value="Business"/>
+			<xs:enumeration value="Other"/>
+			<xs:enumeration value="International"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="AGRNumberType">
+		<xs:restriction base="ota:StringLength1to64"/>
+	</xs:simpleType>
+	<xs:simpleType name="StationCodeType">
+		<xs:annotation>
+			<xs:documentation>3 Char AlphaNumeric Code</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="AlphaNumeric">
+			<xs:length value="3"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PNRNumberType">
+		<xs:annotation>
+			<xs:documentation>PNR Number 1-6 Character code with values [0-9,A-F]</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="AlphaNumeric">
+			<xs:maxLength value="6"/>
+			<xs:minLength value="1"/>
+			<xs:pattern value="([0-9,A-F]*)"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PhoneNumberType">
+		<xs:restriction base="ota:StringLength1to32"/>
+	</xs:simpleType>
+	<xs:simpleType name="PhoneExtensionType">
+		<xs:restriction base="ota:NumericStringLength1to5"/>
+	</xs:simpleType>
+	<xs:simpleType name="CountryAccessCodeType">
+		<xs:restriction base="ota:NumericStringLength1to3"/>
+	</xs:simpleType>
+	<xs:simpleType name="CustomerIDType">
+		<xs:restriction base="xs:long"/>
+	</xs:simpleType>
+	<xs:complexType name="SSRRequestInfoType">
+		<xs:annotation>
+			<xs:documentation>Used for auto promoted SSR entries</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="OtherInfo" type="ota:StringLength1to64" maxOccurs="9"/>
+		</xs:sequence>
+		<xs:attribute name="SSRCode" type="ota:AlphaLength4" use="required"/>
+		<xs:attribute name="Stations" type="ota:StringLength1to255"/>
+	</xs:complexType>
+	<xs:complexType name="SSRResponseType">
+		<xs:annotation>
+			<xs:documentation>Used for auto promoted SSR entries</xs:documentation>
+		</xs:annotation>
+		<xs:sequence minOccurs="0">
+			<xs:element name="SSR" maxOccurs="9">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="Item" maxOccurs="9">
+							<xs:complexType>
+								<xs:attribute name="SSRCode" type="ota:AlphaLength4" use="required"/>
+								<xs:attribute name="Status" type="ota:AlphaLength1to2" use="optional"/>
+								<xs:attribute name="NumberOfServices" type="ota:Numeric1to99" use="optional"/>
+								<xs:attribute name="BoardingDeboarding" use="optional">
+									<xs:simpleType>
+										<xs:restriction base="ota:AlphaLength1">
+											<xs:enumeration value="B"/>
+											<xs:enumeration value="D"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:attribute>
+								<xs:attribute name="SegmentNumber" type="ota:Numeric1to99" use="optional"/>
+								<xs:attribute name="Station" type="ota:AlphaLength3" use="optional"/>
+								<xs:attribute name="Auto" type="xs:boolean" use="optional"/>
+							</xs:complexType>
+						</xs:element>
+						<xs:element name="OtherInfo" type="ota:StringLength0to64" minOccurs="0" maxOccurs="99"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ControlNumberType">
+		<xs:annotation>
+			<xs:documentation>Represents an electronic or manual control number</xs:documentation>
+		</xs:annotation>
+		<xs:simpleContent>
+			<xs:extension base="TicketNumberType">
+				<xs:attribute name="Type" type="ota:AlphaLength3" use="optional"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="ElectronicControlNumberType">
+		<xs:annotation>
+			<xs:documentation>Represents an electronic control number</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="ControlNumberType">
+				<xs:attribute name="CouponNumber" type="xs:positiveInteger" use="optional"/>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="FareAmountType">
+		<xs:annotation>
+			<xs:documentation>Information related to rail fare</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="RailFare" type="ota:CurrencyAmountType"/>
+			<xs:element name="AccomodationFare" type="ota:CurrencyAmountType"/>
+			<xs:element name="TotalFare" type="ota:CurrencyAmountType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="FulfillmentType">
+		<xs:annotation>
+			<xs:documentation>Ticket fulfillment details</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="DeliveryAddress" type="ota:AddressType" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Address to which the ticket is to be delivered</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Name" type="ota:PersonNameType" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Name associated with the issuance of the ticket</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="TicketPickupInfo" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Ticket pick up information</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="Location" type="ota:LocationType"/>
+					</xs:sequence>
+					<xs:attribute name="ScheduledDateTime" type="xs:dateTime" use="required"/>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+		<xs:attribute name="TicketOutlet" type="TicketOutletType" use="required"/>
+		<xs:attribute name="Fee" type="ota:Money" use="optional"/>
+	</xs:complexType>
+	<xs:complexType name="NameValuePairType">
+		<xs:annotation>
+			<xs:documentation>Defines a name and value pair</xs:documentation>
+		</xs:annotation>
+		<xs:simpleContent>
+			<xs:extension base="xs:string">
+				<xs:attribute name="Name" type="xs:string" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="CodeOptionalNameType">
+		<xs:annotation>
+			<xs:documentation>Defines a Code with optinal Name/Description</xs:documentation>
+		</xs:annotation>
+		<xs:attribute name="Code" type="ota:StringLength1to8" use="required"/>
+		<xs:attribute name="Name" type="ota:StringLength1to64" use="optional"/>
+	</xs:complexType>
+	<xs:complexType name="ReservationNumberType">
+		<xs:complexContent>
+			<xs:extension base="ota:UniqueID_Type"/>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="PassRiderColorType">
+		<xs:annotation>
+			<xs:documentation>Passrider relevant information (Red/White/Blue)</xs:documentation>
+		</xs:annotation>
+		<xs:attribute name="Accomodation" type="ota:StringLength1to8" use="optional"/>
+		<xs:attribute name="Coach" type="ota:StringLength1to8" use="optional"/>
+		<xs:attribute name="Vehicle" type="ota:StringLength1to8" use="optional"/>
+	</xs:complexType>
+	<xs:complexType name="RequestorInfoType">
+		<xs:annotation>
+			<xs:documentation>Information related to External Partners such as Order info, Agent info etc.</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="AgentInfo" minOccurs="0">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="Name" type="ota:PersonNameType" minOccurs="0"/>
+						<xs:element name="CountryName" minOccurs="0">
+							<xs:complexType>
+								<xs:attribute name="Code" type="ota:ISO3166" use="required"/>
+							</xs:complexType>
+						</xs:element>
+						<xs:element name="Telephone" type="ota:TelephoneInfoType" minOccurs="0" maxOccurs="5"/>
+						<xs:element name="Email" type="ota:EmailType" minOccurs="0" maxOccurs="5"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+		<xs:attribute name="OrderID" type="ota:StringLength1to32" use="optional"/>
+		<xs:attribute name="OrderType" type="ota:OTA_CodeType" use="optional"/>
+	</xs:complexType>
+	<xs:complexType name="TicketDocumentType">
+		<xs:annotation>
+			<xs:documentation>Describes a ticket document</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="ElectronicControlNumber" type="ElectronicControlNumberType"/>
+			<xs:element name="ManualControlNumber" type="ControlNumberType" minOccurs="0"/>
+		</xs:sequence>
+		<xs:attribute name="ControlNumberIssueDate" type="xs:date" use="required"/>
+		<xs:attribute name="Type" type="ota:AlphaLength3" use="optional"/>
+	</xs:complexType>
+	<xs:element name="CommonTypesDummyElement">
+		<xs:annotation>
+			<xs:documentation>Dummy element, required for tools to process schemas</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:complexType name="EVoucherInfoType">
+		<xs:annotation>
+			<xs:documentation>eVoucher Information</xs:documentation>
+		</xs:annotation>
+		<xs:attribute name="Number" type="TicketNumberType" use="optional"/>
+		<xs:attribute name="IssueDate" type="ota:DateOrDateTimeType" use="optional"/>
+		<xs:attribute name="IssuedToName" type="ota:StringLength1to32" use="optional"/>
+		<xs:attribute name="ExpirationDate" type="ota:DateOrDateTimeType" use="optional"/>
+		<xs:attribute name="Amount" type="ota:Money" use="optional"/>
+		<xs:attribute name="RefundAmount" type="ota:Money"/>
+		<xs:attribute name="RefundExpirationDate" type="ota:DateOrDateTimeType"/>
+		<xs:attribute name="OriginalAmount" type="ota:Money" use="optional">
+			<xs:annotation>
+				<xs:documentation>Evoucher original value</xs:documentation>
+			</xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="Status" type="xs:string" use="optional">
+			<xs:annotation>
+				<xs:documentation>Evoucher status (Active, Used, Expired or LOCKED)</xs:documentation>
+			</xs:annotation>
+		</xs:attribute>
+	</xs:complexType>
+	<xs:complexType name="PrintTextType">
+		<xs:annotation>
+			<xs:documentation>Print Data Text Information</xs:documentation>
+		</xs:annotation>
+		<xs:simpleContent>
+			<xs:extension base="xs:string">
+				<xs:attribute name="Style" type="TicketTextStyleType" use="required"/>
+				<xs:attribute name="Height" type="TicketTextHeightType" use="required"/>
+				<xs:attribute name="Width" type="TicketTextWidthType" use="required"/>
+				<xs:attribute name="Row" type="xs:nonNegativeInteger" use="required"/>
+				<xs:attribute name="Column" type="xs:nonNegativeInteger" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="BarCodeType">
+		<xs:annotation>
+			<xs:documentation>Barcode Information</xs:documentation>
+		</xs:annotation>
+		<xs:simpleContent>
+			<xs:extension base="xs:base64Binary">
+				<xs:attribute name="Type" type="ota:StringLength1to255" use="required">
+					<xs:annotation>
+						<xs:documentation>The Type of the Barcode (ex: OneDimentionalBarCode, TwoDimentionalBarCode)</xs:documentation>
+					</xs:annotation>
+				</xs:attribute>
+				<xs:attribute name="ImageFormat" type="ota:StringLength1to32" use="required">
+					<xs:annotation>
+						<xs:documentation>Specify the Format Information JPEG etc.,</xs:documentation>
+					</xs:annotation>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="ContactPreferenceType">
+		<xs:annotation>
+			<xs:documentation>Information about Passenger Contact Preference such as contact method,when to contact before departure etc</xs:documentation>
+		</xs:annotation>
+		<xs:attribute name="ContactType" type="ota:AlphaLength1" use="required"/>
+		<xs:attribute name="IntervalBeforeDeparture" type="xs:time" use="required"/>
+	</xs:complexType>
+	<xs:complexType name="SystemAccessInfo">
+		<xs:sequence>
+			<xs:element name="IPAddresses" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>IP addresses of the request originator machine. This is used in the context of security.</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="IPAddress" maxOccurs="99">
+							<xs:simpleType>
+								<xs:restriction base="xs:string">
+									<xs:maxLength value="15"/>
+									<xs:pattern value="([0-9]{1,3}.[0-9]{1,3}.[0-9]{1,3}.[0-9]{1,3})"/>
+								</xs:restriction>
+							</xs:simpleType>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="UserProfileID" type="ota:StringLength1to128" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>This is distribution channel userId</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="UpdatedBy" type="ota:StringLength1to32" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Information of the last entity to modify this Itinerary</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+</xs:schema>

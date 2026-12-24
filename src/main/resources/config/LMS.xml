@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LMSConfiguration xmlns:jxb="http://java.sun.com/xml/ns/jaxb" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="C:\workspace\Combined\schema\AmtrakConfiguration.xsd">
+	<!-- LMS Configuration for CETC West -->
+	<!-- Northeast Corridor Trains (NE Direct, Metroliners, Acela Express, Acela Regional -->
+	<Territory Name="CWEST">
+		<OriginDestination Origin="NPN" Destination="NYP"/>
+		<OriginDestination Origin="NPN" Destination="NHV"/>
+		<OriginDestination Origin="NPN" Destination="BOS"/>
+		<OriginDestination Origin="RVR" Destination="NYP"/>
+		<OriginDestination Origin="RVR" Destination="NHV"/>
+		<OriginDestination Origin="RVR" Destination="BOS"/>
+		<OriginDestination Origin="WAS" Destination="NYP"/>
+		<OriginDestination Origin="WAS" Destination="NHV"/>
+		<OriginDestination Origin="WAS" Destination="BOS"/>
+		<OriginDestination Origin="PHL" Destination="NYP"/>
+		<OriginDestination Origin="PHL" Destination="NHV"/>
+		<OriginDestination Origin="PHL" Destination="BOS"/>
+		<!-- New Orleans Trains -->
+		<OriginDestination Origin="ATL" Destination="NYP"/>
+		<OriginDestination Origin="NOL" Destination="NYP"/>
+		<!-- Florida Trains -->
+		<OriginDestination Origin="JAX" Destination="NYP"/>
+		<OriginDestination Origin="MIA" Destination="NYP"/>
+		<!-- Charlotte Trains -->
+		<OriginDestination Origin="CLT" Destination="NYP"/>
+	</Territory>
+	
+	<Territory Name="PSCC">
+		<OriginDestination Origin="NPN" Destination="NYP"/>
+		<OriginDestination Origin="NPN" Destination="NHV"/>
+		<OriginDestination Origin="NPN" Destination="BOS"/>
+		<OriginDestination Origin="RVR" Destination="NYP"/>
+		<OriginDestination Origin="RVR" Destination="NHV"/>
+		<OriginDestination Origin="RVR" Destination="BOS"/>
+		<OriginDestination Origin="WAS" Destination="NYP"/>
+		<OriginDestination Origin="WAS" Destination="NHV"/>
+		<OriginDestination Origin="WAS" Destination="BOS"/>
+		<OriginDestination Origin="PHL" Destination="NYP"/>
+		<OriginDestination Origin="PHL" Destination="NHV"/>
+		<OriginDestination Origin="PHL" Destination="BOS"/>
+		<OriginDestination Origin="NYP" Destination="NHV"/>
+		<OriginDestination Origin="NYP" Destination="BOS"/>
+		<!-- New Orleans Trains -->
+		<OriginDestination Origin="ATL" Destination="NYP"/>
+		<OriginDestination Origin="NOL" Destination="NYP"/>
+		<!-- Florida Trains -->
+		<OriginDestination Origin="JAX" Destination="NYP"/>
+		<OriginDestination Origin="MIA" Destination="NYP"/>
+		<!-- Charlotte Trains -->
+		<OriginDestination Origin="CLT" Destination="NYP"/>
+	</Territory>
+</LMSConfiguration>

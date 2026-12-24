@@ -1,0 +1,1959 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSPY v2004 rel. 3 U (http://www.xmlspy.com) by John Hoffmann (Corsair Systems)
+  8/19/2009 Modified by RP for NJT2 (at end)
+  6/21/2017 Bill B SPR-U565 modified to support new Arrow WSDL/SOAP interface
+                   also cleaned up obsolete consoles
+ 12/21/2017 Bill B SPR-U592 Added NJTTimeout variable for NJT inbound
+  1/06/2017 Bill B SPR-U592 Lower NJTTimeout to 15 minutes
+  2/21/2018 Bill B SPR-U671 Add a 2nd timer for NJT connections and make both
+                            timers optional
+  6/06/2019 Bill B SED-108 Add SED Routers
+  8/06/2019 AartiB UN-1363 Router:Add pscc-ligt1/2 & remove cw-phlgate1/3/4
+  9/27/2020 Bill B NED-290 Add Ned routers
+  10/01/2020 Bill B NED-290 Correct logging connection for New NED routers
+  03/04/2021 Bill B NED-446 Add Keolis "NJT" outbound routers
+  03/26/2021 Bill B UN-2142 add missing Keolis routers to host list
+  06/16/2022 Dave K Modified hostnames as pasrt of PSCC RHEL8 upgrade
+  03/22/2023 Dave K Modified remaining pscc hostnames as part of PSCC RHEL8 upgrade
+-->
+<Connections xmlns="http://amtrak.com/AmtrakConfiguration" xmlns:jxb="http://java.sun.com/xml/ns/jaxb" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<!--
+  ************************************************************************
+    Connection Information
+
+    This configuration file allows connections to PSCC, Arrow, and NJT to be
+    specified for multiple configurations.  Each set of connection information
+    is specified in a group.  It can either be accessed directly, or by using
+    the local machine's hostname and the cross referenced entries provided
+    in the host entries.
+    
+    Note: NJT2 Router configurations are in a separate section at end.
+ 
+  ************************************************************************
+  -->
+	<!--
+   The first set of entries are the host name to group cross reference.  
+   Each entry specifies one cross-reference, linking a host name to a
+   group name.  The host names must be unique (only the first entry
+   will be taken
+   -->
+        <!-- production routers -->
+	<Host HostName="cw-rdtgt1" GroupName="cw-rdtgt1"/>
+	<Host HostName="cw-rdtgt2" GroupName="cw-rdtgt2"/>
+	<Host HostName="cw-arrow1" GroupName="cw-arrow1"/>
+	<Host HostName="cw-arrow2" GroupName="cw-arrow2"/>
+	<Host HostName="cw-njtgt1" GroupName="cw-njtgt1" /> 
+	<Host HostName="cw-njtgt2" GroupName="cw-njtgt2" /> 
+	<Host HostName="ps-arrow1" GroupName="ps-arrow1" />
+	<Host HostName="ah-arrow1" GroupName="ah-arrow1" />
+	<Host HostName="ah-arrow2" GroupName="ah-arrow2" />
+	<Host HostName="ps-arrow2" GroupName="ps-arrow2" />
+	<Host HostName="ps-njtgt1" GroupName="ps-njtgt1" />
+	<Host HostName="ps-njtgt2" GroupName="ps-njtgt2" />
+	<Host HostName="cw-njtgt3" GroupName="cw-njtgt3" /> 
+	<Host HostName="cw-njtgt4" GroupName="cw-njtgt4" /> 
+	<Host HostName="ps-njtgt3" GroupName="ps-njtgt3" />
+	<Host HostName="ps-njtgt4" GroupName="ps-njtgt4" />
+	<Host HostName="ps-ligt1" GroupName="ps-ligt1" />
+	<Host HostName="ps-ligt2" GroupName="ps-ligt2" />
+	<Host HostName="ps-rdtgt1" GroupName="ps-rdtgt1" />
+	<Host HostName="se-rdtgate1" GroupName="se-rdtgate1" />
+	<Host HostName="se-rdtgate2" GroupName="se-rdtgate2" />
+	<Host HostName="se-arrow1" GroupName="se-arrow1" />
+	<Host HostName="se-arrow2" GroupName="se-arrow2" />
+	<Host HostName="ne-rdtgate1" GroupName="ne-rdtgate1" />
+	<Host HostName="ne-rdtgate2" GroupName="ne-rdtgate2" />
+	<Host HostName="ne-arrow1" GroupName="ne-arrow1" />
+	<Host HostName="ne-arrow2" GroupName="ne-arrow2" />
+	<Host HostName="ne-klsgate1" GroupName="ne-klsgate1" />
+	<Host HostName="ne-klsgate2" GroupName="ne-klsgate2" />
+	<Host HostName="cn-arrow1" GroupName="cn-arrow1" />
+	<Host HostName="mi-arrow1" GroupName="mi-arrow1" />
+	<Host HostName="cn-rdtgt1" GroupName="cn-rdtgt1" />
+	<Host HostName="cn-rdtgt2" GroupName="cn-rdtgt2" />
+        <!-- test and training routers -->
+	<Host HostName="ny-trng1" GroupName="ny-trng1" />
+	<Host HostName="phlwks11" GroupName="phlwks11"/>
+	<Host HostName="phl-qawks4" GroupName="phl-qawks4"/>
+	<Host HostName="phl-qawks6" GroupName="phl-qawks6"/>
+	<Host HostName="phlrmt1" GroupName="phlrmt1"/>
+	<!-- 
+   The second set of entries specify the connection parameters used
+   by the group to connect to Arrow, PSCC, and the logging server:
+
+   PSCC options:
+       CTCWSUrl        localhost (router runs on the same machine as CTCWS/GIP)
+       CTCWSPort       6666 (port GIP publishes for router to connect to)
+       RDTPort         6667 (port RDT's connect to in order to report trains)
+       ATSGatewayUrl   localhost (machine gateway to ATS systems is running on,
+                       always runs on same host as CCTIP router.)
+       ATSGatewayPort  varies by configuration.
+
+   Arrow options:
+     Production: 
+        URL:          http://services.apps.nrpc:9080/soap
+                      (Note: the router appends the SOAP service name to the url
+                      when connecting)
+        PartnerName:  CETCWS
+        PartnerId:    5557040a
+        User:         CETC
+        Password:     THrAw8NJ2n
+     Test:
+        URL:          http://wsqa.apps.nrpc:9080/soap
+                      (Note: the router appends the SOAP service name to the url
+                      when connecting)
+        PartnerName:  CetcWSTest
+        PartnerId:    2603704f
+        User:         CETC
+        Password:     3bVsMiam9X
+
+    Logging options:
+       Specifies the port you can use to telnet and get logs.
+
+   Supported connections:
+     cw-rdtgt1 (CETC Production Primary)
+       PSCC:             Localhost, published on 6671
+       Arrow Consist:    Disabled
+       Arrow OS:         Disabled
+       Arrow Crew:       Disabled
+       RDT:              Production
+       NJT:              Disabled
+
+      cw-rdtgt2 (CETC Production backup)
+       PSCC:            Localhost, published on 6672
+       Arrow Consist:   Disabled
+       Arrow OS:        Disabled
+       Arrow Crew:      Disabled
+       RDT:             Production
+       NJT:             Disabled
+
+     ps-arrow1 (PSCC   Production Primary)
+       PSCC             Localhost, published on 6673
+       Arrow-Consist    Disabled
+       Arrow-OS:        Production
+        Arrow Crew:     Disabled
+        RDT             Disabled
+        NJT             Disabled
+
+     ps-arrow2 (PSCC   Production Backup)
+       PSCC             Localhost, published on 6674
+       Arrow-Consist    Disabled
+       Arrow-OS:        Production
+        Arrow Crew:     Disabled
+        RDT             Disabled
+        NJT             Disabled
+
+     cw-arrow1 (CETC   Production Primary)
+       PSCC             Localhost, published on 6675
+       Arrow-Consist    production
+       Arrow-OS:        Production
+        Arrow Crew:     production
+        RDT             Disabled
+        NJT             Disabled
+
+     cw-arrow2 (PSCC   Production Backup)
+       PSCC             Localhost, published on 6684
+       Arrow-Consist    Production
+       Arrow-OS:        Production
+        Arrow Crew:     Production
+        RDT             Disabled
+        NJT             Disabled
+
+
+     cw-njtgt1 (CETC   Production Primary CWEST to NJT)
+       PSCC             Localhost, published on 6676
+       Arrow-Consist    Disabled
+       Arrow-OS:        Disabled
+        Arrow Crew:     Disabled
+        RDT             Disabled
+        NJT out         Production
+        NJT in          Disabled
+
+     cw-njtgt2 (CETC   Production Backup CWEST to NJT)
+       PSCC             Localhost, published on 6677
+       Arrow-Consist    Disabled
+       Arrow-OS:        Disabled
+        Arrow Crew:     Disabled
+        RDT             Disabled
+        NJT             Production
+
+     ps-njtgt1 (PSCC   Production Primary PSCC to NJT)
+       PSCC             Localhost, published on 6678
+       Arrow-Consist    Disabled
+       Arrow-OS:        Disabled
+        Arrow Crew:     Disabled
+        RDT             Disabled
+        NJT             Production
+
+     ps-njtgt2 (PSCC   Production Backup PSCC to NJT)
+       PSCC             Localhost, published on 6679
+       Arrow-Consist    Disabled
+       Arrow-OS:        Disabled
+        Arrow Crew:     Disabled
+        RDT             Disabled
+        NJT             Production
+
+     cw-njtgt3 (CETC   Production Primary NJT to CWEST)
+       PSCC             Localhost, published on 6685
+       Arrow-Consist    Disabled
+       Arrow-OS:        Disabled
+        Arrow Crew:     Disabled
+        RDT             Disabled
+        NJT             Production
+
+     cw-njtgt4 (CETC   Production Backup NJT to CWEST )
+       PSCC             Localhost, published on 6686
+       Arrow-Consist    Disabled
+       Arrow-OS:        Disabled
+        Arrow Crew:     Disabled
+        RDT             Disabled
+        NJT             Production
+
+     ps-njtgt3 (CETC   Production Primary NJT to PSCC)
+       PSCC             Localhost, published on 6687
+       Arrow-Consist    Disabled
+       Arrow-OS:        Disabled
+        Arrow Crew:     Disabled
+        RDT             Disabled
+        NJT             Production
+
+     ps-njtgt4 (CETC   Production Backup NJT to PSCC )
+       PSCC             Localhost, published on 6688
+       Arrow-Consist    Disabled
+       Arrow-OS:        Disabled
+        Arrow Crew:     Disabled
+        RDT             Disabled
+        NJT             Production
+
+     ps-ligt1 (CETC   Production Primary PSCC to LIRR )
+       PSCC             Localhost, published on 6689
+       Arrow-Consist    Disabled
+       Arrow-OS:        Disabled
+        Arrow Crew:     Disabled
+        RDT             Disabled
+        NJT             Production
+
+     ps-ligt2 (CETC   Production Backup PSCC to LIRR )
+       PSCC             Localhost, published on 6690
+       Arrow-Consist    Disabled
+       Arrow-OS:        Disabled
+        Arrow Crew:     Disabled
+        RDT             Disabled
+        NJT             Production
+
+     ah-arrow1 (HUDSON   Production Primary)
+       PSCC             Localhost, published on 6692
+       Arrow-Consist    Disabled
+       Arrow-OS:        Production
+        Arrow Crew:     Disabled
+        RDT             Disabled
+        NJT             Disabled
+        
+    ah-arrow2 (HUDSON   Production Backup)
+       PSCC             Localhost, published on 6692
+       Arrow-Consist    Disabled
+       Arrow-OS:        Production
+        Arrow Crew:     Disabled
+        RDT             Disabled
+        NJT             Disabled
+
+     ps-rdtgt1 (PSCC Production Primary)
+       PSCC:             Localhost, published on 6693
+       Arrow Consist:    Disabled
+       Arrow OS:         Disabled
+       Arrow Crew:       Disabled
+       RDT:              Production
+       NJT:              Disabled
+      
+     se-rdtgate1 (SED Production Primary)
+       PSCC:             Localhost, published on 6693
+       Arrow Consist:    Disabled
+       Arrow OS:         Disabled
+       Arrow Crew:       Disabled
+       RDT:              Production
+       NJT:              Disabled
+      
+     se-rdtgate2 (SED Production Primary)
+       PSCC:             Localhost, published on 6693
+       Arrow Consist:    Disabled
+       Arrow OS:         Disabled
+       Arrow Crew:       Disabled
+       RDT:              Production
+       NJT:              Disabled
+      
+     se-arrow1   (SED Production Primary)
+       PSCC:             Localhost, published on 6693
+       Arrow Consist:    Production
+       Arrow OS:         Production
+       Arrow Crew:       Production
+       RDT:              Disabled
+       NJT:              Disabled
+      
+     se-arrow2   (SED Production Primary)
+       PSCC:             Localhost, published on 6693
+       Arrow Consist:    Production
+       Arrow OS:         Production
+       Arrow Crew:       Production
+       RDT:              Disabled
+       NJT:              Disabled
+
+     ne-rdtgate1 (NED Production Primary)
+       PSCC:             Localhost, published on 6693
+       Arrow Consist:    Disabled
+       Arrow OS:         Disabled
+       Arrow Crew:       Disabled
+       RDT:              Production
+       NJT:              Disabled
+
+     ne-rdtgate2 (NED Production Backup)
+       PSCC:             Localhost, published on 6693
+       Arrow Consist:    Disabled
+       Arrow OS:         Disabled
+       Arrow Crew:       Disabled
+       RDT:              Production
+       NJT:              Disabled
+
+     ne-arrow1   (NED Production Primary)
+       PSCC:             Localhost, published on 6693
+       Arrow Consist:    Production
+       Arrow OS:         Production
+       Arrow Crew:       Production
+       RDT:              Disabled
+       NJT:              Disabled
+      
+     ne-arrow2   (NED Production Backup)
+       PSCC:             Localhost, published on 6693
+       Arrow Consist:    Production
+       Arrow OS:         Production
+       Arrow Crew:       Production
+       RDT:              Disabled
+       NJT:              Disabled
+
+     ne-klsgate1   (NED Production Primary)
+       PSCC:             Localhost, published on 6693
+       Arrow Consist:    Disabled
+       Arrow OS:         Disabled
+       Arrow Crew:       Disabled
+       RDT:              Disabled
+       NJT:              Production
+
+     ne-klsgate2   (NED Production Backup)
+       PSCC:             Localhost, published on 6693
+       Arrow Consist:    Disabled
+       Arrow OS:         Disabled
+       Arrow Crew:       Disabled
+       RDT:              Disabled
+       NJT:              Production
+
+	cn-arrow1   (CND Production Primary)
+       PSCC:             Localhost, published on 6693
+       Arrow Consist:    Production
+       Arrow OS:         Production
+       Arrow Crew:       Production
+       RDT:              Disabled
+       NJT:              Disabled
+	   
+	mi-arrow1   (MID Production Primary)
+       PSCC:             Localhost, published on 6693
+       Arrow Consist:    Production
+       Arrow OS:         Production
+       Arrow Crew:       Production
+       RDT:              Disabled
+       NJT:              Disabled
+      
+    cn-rdtgt1   (CND Production Primary)
+       PSCC:             Localhost, published on 6693
+       Arrow Consist:    Disabled
+       Arrow OS:         Disabled
+       Arrow Crew:       Disabled
+       RDT:              Production
+       NJT:              Disabled
+	   
+	cn-rdtgt2   (CND Production Backup)
+       PSCC:             Localhost, published on 6693
+       Arrow Consist:    Disabled
+       Arrow OS:         Disabled
+       Arrow Crew:       Disabled
+       RDT:              Production
+       NJT:              Disabled    
+
+      *** Development, Test & Training servers
+      *** Configurations may vary
+
+      ny-trng1 (CETC and PSCC Training Primary)
+       PSCC:             Localhost, published on 6683
+       Arrow Consist:    Disabled
+       Arrow OS:         Disabled
+       Arrow Crew:       Disabled
+       RDT:              training
+       NJT:              Disabled
+
+      phlwks11:  
+       PSCC:            Localhost, published on 6680
+       Arrow Consist:   production
+       Arrow OS:        test
+       Arrow Crew:      production
+
+      phl-qawks4:  
+       PSCC:            Localhost, published on 6681
+       Arrow Consist:   production
+       Arrow OS:        test
+       Arrow Crew:      production
+
+      phlrmt1:  
+       PSCC:            Localhost, published on 6682
+       Arrow Consist:   production
+       Arrow OS:        test
+       Arrow Crew:      production
+
+      phl-qawks6:  
+       PSCC:            Localhost, published on 6681
+       Arrow Consist:   test
+       Arrow OS:        test
+       Arrow Crew:      test
+
+   -->
+   
+        <!-- cw-rdtgt1 (CETC Production Primary) -->
+	<Group GroupName="cw-rdtgt1" Territory="CWEST" ArrowConsist="false" ArrowOS="false" ArrowCrew="false" RDT="true" NJT="false">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6671"/>
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="cw-rdtgt1" Port="23001"/>
+	</Group>
+	
+        <!-- cw-rdtgt1 (CETC Production Primary) -->
+	<Group GroupName="cw-rdtgt2" Territory="CWEST" ArrowConsist="false" ArrowOS="false" ArrowCrew="false" RDT="true"  NJT="false">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6672"/>
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="cw-rdtgt2" Port="23002"/>
+	</Group>
+	
+        <!-- ps-arrow1 (PSCC   Production Primary) -->
+	<Group GroupName="ps-arrow1" Territory="PSCC" ArrowConsist="false" ArrowOS="true" ArrowCrew="false" RDT="false" NJT="false">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6673"/>
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="ps-arrow1" Port="23003"/>
+	</Group>
+	
+        <!-- ps-arrow2 (PSCC   Production Backup) -->
+	<Group GroupName="ps-arrow2" Territory="PSCC" ArrowConsist="false" ArrowOS="true" ArrowCrew="false" RDT="false"  NJT="false">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6674"/>
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="ps-arrow2" Port="23004"/>
+	</Group>
+
+	<!-- cw-arrow1 (CETC   Production Primary) -->
+	<Group GroupName="cw-arrow1" Territory="CWEST" ArrowConsist="true" ArrowOS="true" ArrowCrew="true" RDT="false" NJT="false">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6675"/>
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="cw-arrow1" Port="23005"/>
+	</Group>
+	
+	<!-- cw-arrow2 (CETC   Production Backup) -->
+	<Group GroupName="cw-arrow2" Territory="CWEST" ArrowConsist="true" ArrowOS="true" ArrowCrew="true" RDT="false"  NJT="false">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6684"/>
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="cw-arrow2" Port="23012"/>
+	</Group>
+	
+	
+        <!-- cw-njtgt1 (CETC   Production Primary CWEST to NJT) -->
+	<Group GroupName="cw-njtgt1" Territory="CWEST" ArrowConsist="false" ArrowOS="false" ArrowCrew="false" RDT="false" NJT="true">
+  		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6676" /> 
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+  		<NJTConnection Port="2323" /> 
+  		<LoggingConnection Url="cw-njtgt1" Port="23010" /> 
+	</Group>
+	
+        <!-- cw-njtgt2 (CETC   Production Backup CWEST to NJT) -->
+	<Group GroupName="cw-njtgt2" Territory="CWEST" ArrowConsist="false" ArrowOS="false" ArrowCrew="false" RDT="false" NJT="true" NJTIn="false">
+  		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6677" /> 
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+  		<NJTConnection Port="2323" /> 
+  		<LoggingConnection Url="cw-njtgt2" Port="23010" /> 
+	</Group>
+	
+        <!-- ps-njtgt1 (PSCC   Production Primary PSCC to NJT) -->
+	<Group GroupName="ps-njtgt1" Territory="PSCC" ArrowConsist="false" ArrowOS="false" ArrowCrew="false" RDT="false" NJT="true">
+  		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6678" /> 
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+  		<NJTConnection Port="2323" /> 
+  		<LoggingConnection Url="ps-njtgt1" Port="23010" /> 
+	</Group>
+
+        <!-- ps-njtgt2 (PSCC   Production Backup PSCC to NJT) -->
+	<Group GroupName="ps-njtgt2" Territory="PSCC" ArrowConsist="false" ArrowOS="false" ArrowCrew="false" RDT="false" NJT="true" NJTIn="false">
+  		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6679" /> 
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+  		<NJTConnection Port="2323" /> 
+  		<LoggingConnection Url="ps-njtgt2" Port="23010" /> 
+	</Group>
+   
+        <!-- cw-njtgt3 (CETC   Production Primary NJT to CWEST) -->
+	<Group GroupName="cw-njtgt3" Territory="CWEST" ArrowConsist="false" ArrowOS="false" ArrowCrew="false" RDT="false" NJT="false" NJTIn="true">
+  		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6685" /> 
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+  		<NJTConnection Port="2323" /> 
+  		<LoggingConnection Url="cw-njtgt3" Port="23010" /> 
+	</Group>
+	
+        <!-- cw-njtgt4 (CETC   Production Backup NJT to CWEST ) -->
+	<Group GroupName="cw-njtgt4" Territory="CWEST" ArrowConsist="false" ArrowOS="false" ArrowCrew="false" RDT="false" NJT="false" NJTIn="true">
+  		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6686" /> 
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+  		<NJTConnection Port="2323" /> 
+  		<LoggingConnection Url="cw-njtgt4" Port="23010" /> 
+	</Group>
+	
+        <!-- ps-njtgt3 (CETC   Production Primary NJT to PSCC) -->
+	<Group GroupName="ps-njtgt3" Territory="PSCC" ArrowConsist="false" ArrowOS="false" ArrowCrew="false" RDT="false" NJT="false" NJTIn="true">
+  		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6687" /> 
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+  		<NJTConnection Port="2323" /> 
+  		<LoggingConnection Url="ps-njtgt3" Port="23010" /> 
+	</Group>
+   
+        <!-- ps-njtgt3 (CETC   Production Primary NJT to PSCC) -->
+	<Group GroupName="ps-njtgt4" Territory="PSCC" ArrowConsist="false" ArrowOS="false" ArrowCrew="false" RDT="false" NJT="false" NJTIn="true">
+  		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6688" /> 
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+  		<NJTConnection Port="2323" /> 
+  		<LoggingConnection Url="ps-njtgt4" Port="23010" /> 
+	</Group>
+   
+        <!-- ps-ligt1 (PSCC Production Primary PSCC to LIRR) -->
+	<Group GroupName="ps-ligt1" Territory="PSCC" ArrowConsist="false" ArrowOS="false" ArrowCrew="false" RDT="false" NJT="true" NJTIn="false">
+  		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6689" /> 
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+  		<NJTConnection Port="2323" /> 
+  		<LoggingConnection Url="ps-ligt1" Port="23010" /> 
+	</Group>
+   
+        <!-- ps-ligt2 (PSCC Production Backup PSCC to LIRR) -->
+	<Group GroupName="ps-ligt2" Territory="PSCC" ArrowConsist="false" ArrowOS="false" ArrowCrew="false" RDT="false" NJT="true" NJTIn="false">
+  		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6690" /> 
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+  		<NJTConnection Port="2323" /> 
+  		<LoggingConnection Url="ps-ligt2" Port="23010" /> 
+	</Group>
+	
+    <!-- ah-arrow1 (HUDSON   Production Primary) -->
+	<Group GroupName="ah-arrow1" Territory="Hudson" ArrowConsist="false" ArrowOS="true" ArrowCrew="false" RDT="false" NJT="false">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6692"/>
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="ah-arrow1" Port="23010"/>
+	</Group>
+	
+	<!-- ah-arrow2 (HUDSON   Production Backup) -->
+	<Group GroupName="ah-arrow2" Territory="Hudson" ArrowConsist="false" ArrowOS="true" ArrowCrew="false" RDT="false" NJT="false">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6692"/>
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="ah-arrow2" Port="23010"/>
+	</Group>
+	
+        <!-- ps-rdtgt1 (PSCC Production Primary) -->
+	<Group GroupName="ps-rdtgt1" Territory="PSCC" ArrowConsist="false" ArrowOS="false" ArrowCrew="false" RDT="true" NJT="false">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6671"/>
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="ps-rdtgt1" Port="23013"/>
+	</Group>
+	
+    
+        <!-- se-rdtgate1 (SED Production Primary) -->
+	<Group GroupName="se-rdtgate1" Territory="SED" ArrowConsist="false" ArrowOS="false" ArrowCrew="false" RDT="true" NJT="false">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6671"/>
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="se-rdtgate1" Port="23013"/>
+	</Group>
+	
+    
+        <!-- se-rdtgate2 (SED Production Backup) -->
+	<Group GroupName="se-rdtgate2" Territory="SED" ArrowConsist="false" ArrowOS="false" ArrowCrew="false" RDT="true" NJT="false">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6671"/>
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="se-rdtgate2" Port="23013"/>
+	</Group>
+	
+        <!-- se-arrow1 (SED   Production Primary) -->
+	<Group GroupName="se-arrow1" Territory="SED" ArrowConsist="true" ArrowOS="true" ArrowCrew="true" RDT="false" NJT="false">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6675"/>
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="se-arrow1" Port="23005"/>
+	</Group>
+	
+    
+        <!-- se-arrow2 (SED   Production Backup) -->
+	<Group GroupName="se-arrow2" Territory="SED" ArrowConsist="true" ArrowOS="true" ArrowCrew="true" RDT="false" NJT="false">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6675"/>
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="se-arrow2" Port="23005"/>
+	</Group>
+
+
+        <!-- ne-rdtgate1 (NED Production Primary) -->
+	<Group GroupName="ne-rdtgate1" Territory="NED" ArrowConsist="false" ArrowOS="false" ArrowCrew="false" RDT="true" NJT="false">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6671"/>
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="ne-rdtgate1" Port="23013"/>
+	</Group>
+
+
+        <!-- ne-rdtgate2 (NED Production Backup) -->
+	<Group GroupName="ne-rdtgate2" Territory="NED" ArrowConsist="false" ArrowOS="false" ArrowCrew="false" RDT="true" NJT="false">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6671"/>
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="ne-rdtgate2" Port="23013"/>
+	</Group>
+
+
+        <!-- ne-arrow1 (NED   Production Primary) -->
+	<Group GroupName="ne-arrow1" Territory="NED" ArrowConsist="true" ArrowOS="true" ArrowCrew="true" RDT="false" NJT="false">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6675"/>
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="ne-arrow1" Port="23005"/>
+	</Group>
+
+
+        <!-- ne-arrow2 (NED   Production Backup) -->
+	<Group GroupName="ne-arrow2" Territory="NED" ArrowConsist="true" ArrowOS="true" ArrowCrew="true" RDT="false" NJT="false">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6675"/>
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="ne-arrow2" Port="23005"/>
+	</Group>
+
+
+        <!-- ne-klsgate1 (NED   Production Primary) -->
+	<Group GroupName="ne-klsgate1" Territory="NED" ArrowConsist="false" ArrowOS="false" ArrowCrew="false" RDT="false" NJT="true" NJTIn="false">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6675"/>
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="ne-klsgate1" Port="23005"/>
+	</Group>
+
+
+        <!-- ne-klsgate1 (NED   Production Backup) -->
+	<Group GroupName="ne-klsgate2" Territory="NED" ArrowConsist="false" ArrowOS="false" ArrowCrew="false" RDT="false" NJT="true" NJTIn="false">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6675"/>
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="ne-klsgate2" Port="23005"/>
+	</Group>
+
+	<!-- cn-arrow1 (CND   Production Primary) -->
+	<Group GroupName="cn-arrow1" Territory="CND" ArrowConsist="true" ArrowOS="true" ArrowCrew="true" RDT="false" NJT="false">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6675"/>
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="cn-arrow1" Port="23005"/>
+	</Group>
+
+	<!-- mi-arrow1 (MID   Production Primary) -->
+	<Group GroupName="mi-arrow1" Territory="MID" ArrowConsist="true" ArrowOS="true" ArrowCrew="true" RDT="false" NJT="false">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6675"/>
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="mi-arrow1" Port="23005"/>
+	</Group>
+	
+	<!-- cn-rdtgt1 (CND   Production Primary) -->
+	<Group GroupName="cn-rdtgt1" Territory="CND" ArrowConsist="false" ArrowOS="false" ArrowCrew="false" RDT="true" NJT="false">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6675"/>
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="cn-rdtgt1" Port="23005"/>
+	</Group>
+	
+	<!-- cn-rdtgt2 (CND   Production Backup) -->
+	<Group GroupName="cn-rdtgt2" Territory="CND" ArrowConsist="false" ArrowOS="false" ArrowCrew="false" RDT="true" NJT="false">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6675"/>
+		<ArrowConsistConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="cn-rdtgt2" Port="23005"/>
+	</Group>
+
+    <!-- End Production servers, 
+         Begin Test, development & training servers -->
+
+        <!-- ny-trng1 (CETC and PSCC Training Primary) -->
+	<Group GroupName="ny-trng1" Territory="CETC PSCC" ArrowConsist="false" ArrowOS="false" ArrowCrew="false" RDT="true" NJT="false">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6683"/>
+		<ArrowConsistConnection>
+			<ArrowURL>http://wsqa.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CetcWSTest</PartnerName>
+			<PartnerId>2603704f</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>3bVsMiam9X</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://wsqa.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CetcWSTest</PartnerName>
+			<PartnerId>2603704f</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>3bVsMiam9X</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://wsqa.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CetcWSTest</PartnerName>
+			<PartnerId>2603704f</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>3bVsMiam9X</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="ny-trng1" Port="23011"/>
+	</Group>
+
+	<!-- Development, Configured as needed -->
+	<Group GroupName="phlwks11" Territory="CWEST" ArrowConsist="false" ArrowOS="false" ArrowCrew="false" RDT="false" NJT="false" NJTIn="true">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6680"/>
+		<ArrowConsistConnection> <!-- Connect consist & crew to prod -->
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://wsqa.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CetcWSTest</PartnerName>
+			<PartnerId>2603704f</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>3bVsMiam9X</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="phlwks11" Port="23006"/>
+	</Group>
+	
+	<!-- Development, Configured as needed -->
+	<Group GroupName="phl-qawks4" Territory="CWEST" ArrowConsist="true" ArrowOS="true" ArrowCrew="true" RDT="false"  NJT="false" NJTIn="false">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6680"/>
+		<ArrowConsistConnection>
+			<ArrowURL>http://wsqa.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CetcWSTest</PartnerName>
+			<PartnerId>2603704f</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>3bVsMiam9X</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://wsqa.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CetcWSTest</PartnerName>
+			<PartnerId>2603704f</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>3bVsMiam9X</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://wsqa.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CetcWSTest</PartnerName>
+			<PartnerId>2603704f</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>3bVsMiam9X</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="phlwks08" Port="23006"/>
+	</Group>
+	
+	<!-- QA, Configured as needed -->
+	<Group GroupName="phl-qawks6" Territory="Hudson" ArrowConsist="true" ArrowOS="true" ArrowCrew="true" RDT="false"  NJT="false" NJTIn="false">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6680"/>
+		<ArrowConsistConnection>
+			<ArrowURL>http://wsqa.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CetcWSTest</PartnerName>
+			<PartnerId>2603704f</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>3bVsMiam9X</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://wsqa.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CetcWSTest</PartnerName>
+			<PartnerId>2603704f</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>3bVsMiam9X</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://wsqa.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CetcWSTest</PartnerName>
+			<PartnerId>2603704f</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>3bVsMiam9X</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="phlwks09" Port="23006"/>
+	</Group>
+	
+	<!-- Development/QA, Configured as needed -->
+	<Group GroupName="phlrmt1" Territory="CWEST" ArrowConsist="false" ArrowOS="false" ArrowCrew="false" RDT="false"  NJT="false" NJTIn="false">
+		<PSCCConnection CTCWSUrl="localhost" CTCWSPort="6666" RDTPort="6667" ATSGatewayUrl="localhost" ATSGatewayPort="6680"/>
+		<ArrowConsistConnection> <!-- Connect consist & crew to prod -->
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowConsistConnection>
+		<ArrowOSConnection>
+			<ArrowURL>http://wsqa.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CetcWSTest</PartnerName>
+			<PartnerId>2603704f</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>3bVsMiam9X</Password>
+		</ArrowOSConnection>
+		<ArrowCrewConnection>
+			<ArrowURL>http://services.apps.nrpc:9080/soap</ArrowURL>
+			<Timeout>120</Timeout>
+			<PartnerName>CETCWS</PartnerName>
+			<PartnerId>5557040a</PartnerId>
+			<UserId>CETC</UserId>
+			<Password>THrAw8NJ2n</Password>
+		</ArrowCrewConnection>
+		<NJTConnection Port="2323" />
+		<LoggingConnection Url="phlrmt1" Port="23006"/>
+	</Group>
+	
+    <!-- End Test, development and training servers -->
+
+<NJT2Configurations xmlns="http://amtrak.com/AmtrakConfiguration" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:jxb="http://java.sun.com/xml/ns/jaxb" xmlns:version="1.0">
+	<!--
+  ************************************************************************
+    NJT2 Router Connection Information (NJT2 = Inbound NJT Messaging)
+
+    This configuration file allows connections for the NJT2Router to be
+    specified for multiple configurations.  Each set of connection information
+    is specified in an NJT2Config identified by a ConfigName. It can either be 
+    accessed directly, or by using the local machine's hostname and the cross-
+    referenced entries provided in the host entries.
+
+    GIPConnection - connection to GIP. (URL & port) 
+    NJTInitTimeout - if connection to foreign host is idle for the specified time 
+                     (in minutes) an InitConnection message is resent.
+                     Do not use for SHORE interlocking!!!
+
+    NJTConnTimeout - if connection to foreign host is idle for the specified time 
+                     (in minutes) the connection is dropped and re-established.
+    
+                     The timeouts can be used seperately or in combination. If used
+                     together the connection timeout will take place after the Init 
+                     timeout. For example if Init timeout is 10 and Conn timeout is
+                     5, If no inbound message occurs for 10 minutes, an Init message
+                     is sent. If no respose to the Init is received in 5 minutes 
+                     the connection is dropped and re-established.
+
+    NJTCOMMConfig - 1 or more connections to a foreign host(s) which will
+                    send TrainStatus and DeviceStatus messages for selected
+                    interlockings
+         NJTConnection - Connection to foreign host. (URL & port)
+         COMMConnection - Connetion to Comm subsystem. (URL & port)
+         Interlocking - 1 or more interlockings associated with this 
+                        connection.
+ 
+  ************************************************************************
+  -->
+<!--
+   The first set of entries are the host name to NJT2config cross references.  
+   Each entry specifies one cross-reference, linking a host name to an
+   NJT2Config.  The host names must be unique (only the first entry
+   will be taken
+-->
+<Host HostName="cw-njtgt3" NJT2ConfigName="njt2prd"></Host>
+<Host HostName="cw-njtgt4" NJT2ConfigName="njt2prd"></Host>
+<Host HostName="cw-phlgate3" NJT2ConfigName="phlprd1"></Host>
+<Host HostName="cw-phlgate4" NJT2ConfigName="phlprd2"></Host>
+<Host HostName="ps-njtgt3" NJT2ConfigName="psccnjt2prd"></Host>
+<Host HostName="ps-njtgt4" NJT2ConfigName="psccnjt2prd"></Host>
+<Host HostName="phlrmt1" NJT2ConfigName="njt2qa"></Host>
+<Host HostName="psccp11" NJT2ConfigName="cetcqa"></Host>
+<Host HostName="psccp12" NJT2ConfigName="njt2qa"></Host>
+<Host HostName="royden" NJT2ConfigName="livews"></Host>
+<Host HostName="somehost" NJT2ConfigName="test01"></Host>
+<Host HostName="phlwks11" NJT2ConfigName="capelocal"></Host>
+   
+<NJT2Config ConfigName="njt2prd" LowMemoryKB ="30">
+ 		<GIPConnection Url="localhost" Port="6666"></GIPConnection>
+ 		<NJTInitTimeout>15</NJTInitTimeout>
+ 		<NJTConnTimeout>10</NJTConnTimeout>
+ 		<NJTCOMMConfig Name="CAPE" StatusRequestType="Both">
+  		  <NJTConnection Url="192.168.2.102" Port="5851"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6667"></COMMConnection>
+ 		  <Interlocking Name="CA-IN"/>
+ 		</NJTCOMMConfig>
+ 		<NJTCOMMConfig Name="GRAW" StatusRequestType="Both">
+  		  <NJTConnection Url="192.168.2.102" Port="5851"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6668"></COMMConnection>
+ 		  <Interlocking Name="GR-IN"/>
+ 		</NJTCOMMConfig>
+ 		<NJTCOMMConfig Name="WOOD" StatusRequestType="Both">
+  		  <NJTConnection Url="192.168.2.102" Port="5851"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6669"></COMMConnection>
+ 		  <Interlocking Name="WOI-IN"/>
+ 		</NJTCOMMConfig>
+ 		<NJTCOMMConfig Name="NK" StatusRequestType="Both">
+  		  <NJTConnection Url="192.168.2.102" Port="5851"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6671"></COMMConnection>
+ 		  <Interlocking Name="NKI-IN"/>
+ 		</NJTCOMMConfig>
+</NJT2Config>
+
+
+
+<NJT2Config ConfigName="njt2qa" LowMemoryKB ="30">
+ 		<GIPConnection Url="localhost" Port="6666"></GIPConnection>
+ 		<NJTInitTimeout>15</NJTInitTimeout>
+ 		<NJTConnTimeout>10</NJTConnTimeout>
+ 		<NJTCOMMConfig Name="CAPE" StatusRequestType="Both">
+  		  <NJTConnection Url="192.168.2.102" Port="5851"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6667"></COMMConnection>
+ 		  <Interlocking Name="CA-IN"/>
+ 		</NJTCOMMConfig>
+ 		<NJTCOMMConfig Name="GRAW" StatusRequestType="Both">
+  		  <NJTConnection Url="192.168.2.102" Port="5851"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6668"></COMMConnection>
+ 		  <Interlocking Name="GR-IN"/>
+ 		</NJTCOMMConfig>
+ 		<NJTCOMMConfig Name="WOOD" StatusRequestType="Both">
+  		  <NJTConnection Url="192.168.2.102" Port="5851"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6669"></COMMConnection>
+ 		  <Interlocking Name="WOI-IN"/>
+ 		</NJTCOMMConfig>
+ 		<NJTCOMMConfig Name="NK" StatusRequestType="Both">
+  		  <NJTConnection Url="192.168.2.102" Port="5851"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6671"></COMMConnection>
+ 		  <Interlocking Name="NKI-IN"/>
+ 		</NJTCOMMConfig>
+</NJT2Config>
+
+
+
+<NJT2Config ConfigName="psccnjt2prd" LowMemoryKB ="30">
+ 		<GIPConnection Url="localhost" Port="6666"></GIPConnection>
+ 		<NJTInitTimeout>15</NJTInitTimeout>
+ 		<NJTConnTimeout>10</NJTConnTimeout>
+ 		<NJTCOMMConfig Name="KEARNY" StatusRequestType="Both">
+  		  <NJTConnection Url="192.168.2.102" Port="5851"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6672"></COMMConnection>
+ 		  <Interlocking Name="KE-IN"/>
+ 		</NJTCOMMConfig>
+</NJT2Config>
+
+
+
+<NJT2Config ConfigName="psccnjt2qa" LowMemoryKB ="30">
+ 		<GIPConnection Url="localhost" Port="6666"></GIPConnection>
+ 		<NJTInitTimeout>15</NJTInitTimeout>
+ 		<NJTConnTimeout>10</NJTConnTimeout>
+ 		<NJTCOMMConfig Name="KEARNY" StatusRequestType="Both">
+  		  <NJTConnection Url="192.168.2.102" Port="5851"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6672"></COMMConnection>
+ 		  <Interlocking Name="KE-IN"/>
+ 		</NJTCOMMConfig>
+</NJT2Config>
+
+
+
+<NJT2Config ConfigName="phlprd1" LowMemoryKB ="30">
+ 		<GIPConnection Url="localhost" Port="6666"></GIPConnection>
+ 		<NJTCOMMConfig Name="SHORE" StatusRequestType="Both">
+  		  <NJTConnection Url="10.1.0.15" Port="5895"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6670"></COMMConnection>
+ 		  <Interlocking Name="SHO-IN"/>
+ 		</NJTCOMMConfig>
+</NJT2Config>
+
+
+<NJT2Config ConfigName="phlprd2" LowMemoryKB ="30">
+ 		<GIPConnection Url="localhost" Port="6666"></GIPConnection>
+ 		<NJTCOMMConfig Name="SHORE" StatusRequestType="Both">
+  		  <NJTConnection Url="10.1.0.14" Port="5895"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6670"></COMMConnection>
+ 		  <Interlocking Name="SHO-IN"/>
+ 		</NJTCOMMConfig>
+</NJT2Config>
+
+
+<NJT2Config ConfigName="cetcqa" LowMemoryKB ="30">
+ 		<GIPConnection Url="localhost" Port="6666"></GIPConnection>
+ 		<NJTCOMMConfig Name="SHORE" StatusRequestType="Both">
+  		  <NJTConnection Url="198.150.5.75" Port="5895"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6670"></COMMConnection>
+ 		  <Interlocking Name="SHO-IN"/>
+ 		</NJTCOMMConfig>
+</NJT2Config>
+
+
+
+<NJT2Config ConfigName="alllive" LowMemoryKB ="30">
+ 		<GIPConnection Url="198.150.5.123" Port="6666"></GIPConnection>
+ 		<NJTInitTimeout>15</NJTInitTimeout>
+ 		<NJTConnTimeout>10</NJTConnTimeout>
+ 		<NJTCOMMConfig Name="CAPE" StatusRequestType="Both">
+  		  <NJTConnection Url="192.168.2.102" Port="5851"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6667"></COMMConnection>
+ 		  <Interlocking Name="CA-IN"/>
+ 		</NJTCOMMConfig>
+ 		<NJTCOMMConfig Name="GRAW" StatusRequestType="Both">
+  		  <NJTConnection Url="192.168.2.102" Port="5851"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6668"></COMMConnection>
+ 		  <Interlocking Name="GR-IN"/>
+ 		</NJTCOMMConfig>
+ 		<NJTCOMMConfig Name="WOOD" StatusRequestType="Both">
+  		  <NJTConnection Url="192.168.2.102" Port="5851"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6669"></COMMConnection>
+ 		  <Interlocking Name="WOI-IN"/>
+ 		</NJTCOMMConfig>
+</NJT2Config>
+
+
+
+<NJT2Config ConfigName="livews">
+ 		<GIPConnection Url="198.150.5.123" Port="6666"></GIPConnection>
+ 		<NJTInitTimeout>15</NJTInitTimeout>
+ 		<NJTConnTimeout>10</NJTConnTimeout>
+ 		<NJTCOMMConfig Name="CAPE" StatusRequestType="Both">
+  		  <NJTConnection Url="192.168.2.102" Port="5851"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6667"></COMMConnection>
+ 		  <Interlocking Name="CA-IN"/>
+ 		</NJTCOMMConfig>
+ 		<NJTCOMMConfig Name="GRAW" StatusRequestType="Both">
+  		  <NJTConnection Url="localhost" Port="5851"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6668"></COMMConnection>
+ 		  <Interlocking Name="GR-IN"/>
+ 		</NJTCOMMConfig>
+ 		<NJTCOMMConfig Name="WOOD" StatusRequestType="Both">
+  		  <NJTConnection Url="192.168.2.102" Port="5851"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6669"></COMMConnection>
+ 		  <Interlocking Name="WOI-IN"/>
+ 		</NJTCOMMConfig>
+</NJT2Config>
+
+<NJT2Config ConfigName="livenjt">
+ 		<GIPConnection Url="localhost" Port="6666"></GIPConnection>
+ 		<NJTInitTimeout>15</NJTInitTimeout>
+ 		<NJTConnTimeout>10</NJTConnTimeout>
+ 		<NJTCOMMConfig Name="CAPE" StatusRequestType="Both">
+  		  <NJTConnection Url="192.168.2.102" Port="5851"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6667"></COMMConnection>
+ 		  <Interlocking Name="CA-IN"/>
+ 		</NJTCOMMConfig>
+ 		<NJTCOMMConfig Name="GRAW" StatusRequestType="Both">
+  		  <NJTConnection Url="192.168.2.102" Port="5851"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6668"></COMMConnection>
+ 		  <Interlocking Name="GR-IN"/>
+ 		</NJTCOMMConfig>
+ 		<NJTCOMMConfig Name="WOOD" StatusRequestType="Both">
+  		  <NJTConnection Url="192.168.2.102" Port="5851"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6669"></COMMConnection>
+ 		  <Interlocking Name="WOI-IN"/>
+ 		</NJTCOMMConfig>
+</NJT2Config>
+
+
+<NJT2Config ConfigName="capelocal">
+                <GIPConnection Url="localhost" Port="6666"></GIPConnection>
+ 		<NJTInitTimeout>5</NJTInitTimeout>
+ 		<NJTConnTimeout>3</NJTConnTimeout>
+                <NJTCOMMConfig Name="CAPE" StatusRequestType="Both">
+                  <NJTConnection Url="localhost" Port="5851"></NJTConnection>
+                  <COMMConnection Url="localhost" Port="6667"></COMMConnection>
+                  <Interlocking Name="CA-IN"/>
+                </NJTCOMMConfig>
+</NJT2Config>
+<NJT2Config ConfigName="grawlocal">
+                <GIPConnection Url="localhost" Port="6666"></GIPConnection>
+ 		<NJTInitTimeout>5</NJTInitTimeout>
+ 		<NJTConnTimeout>10</NJTConnTimeout>
+                <NJTCOMMConfig Name="GRAW" StatusRequestType="Both">
+                  <NJTConnection Url="localhost" Port="5851"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6668"></COMMConnection>
+                  <Interlocking Name="GR-IN"/>
+                </NJTCOMMConfig>
+</NJT2Config>
+<NJT2Config ConfigName="woodlocal">
+                <GIPConnection Url="localhost" Port="6666"></GIPConnection>
+ 		<NJTInitTimeout>5</NJTInitTimeout>
+ 		<NJTConnTimeout>10</NJTConnTimeout>
+                <NJTCOMMConfig Name="WOOD" StatusRequestType="Both">
+                  <NJTConnection Url="localhost" Port="5851"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6669"></COMMConnection>
+                  <Interlocking Name="WOI-IN"/>
+                </NJTCOMMConfig>
+</NJT2Config>
+<NJT2Config ConfigName="nklocal">
+                <GIPConnection Url="localhost" Port="6666"></GIPConnection>
+ 		<NJTInitTimeout>5</NJTInitTimeout>
+ 		<NJTConnTimeout>10</NJTConnTimeout>
+                <NJTCOMMConfig Name="NK" StatusRequestType="Both">
+                  <NJTConnection Url="localhost" Port="5851"></NJTConnection>
+                  <COMMConnection Url="localhost" Port="6671"></COMMConnection>
+                  <Interlocking Name="NKI-IN"/>
+                </NJTCOMMConfig>
+</NJT2Config>
+
+<NJT2Config ConfigName="alllocal">
+ 		<GIPConnection Url="localhost" Port="6666"></GIPConnection>
+ 		<NJTInitTimeout>15</NJTInitTimeout>
+ 		<NJTConnTimeout>10</NJTConnTimeout>
+ 		<NJTCOMMConfig Name="CAPE" StatusRequestType="Both">
+  		  <NJTConnection Url="localhost" Port="5851"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6667"></COMMConnection>
+ 		  <Interlocking Name="CA-IN"/>
+ 		</NJTCOMMConfig>
+ 		<NJTCOMMConfig Name="GRAW" StatusRequestType="Both">
+  		  <NJTConnection Url="localhost" Port="5851"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6668"></COMMConnection>
+ 		  <Interlocking Name="GR-IN"/>
+ 		</NJTCOMMConfig>
+ 		<NJTCOMMConfig Name="WOOD" StatusRequestType="Both">
+  		  <NJTConnection Url="localhost" Port="5851"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6669"></COMMConnection>
+ 		  <Interlocking Name="WOI-IN"/>
+ 		</NJTCOMMConfig>
+ 		<NJTCOMMConfig Name="NK" StatusRequestType="Both">
+  		  <NJTConnection Url="localhost" Port="5851"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="6671"></COMMConnection>
+ 		  <Interlocking Name="NKI-IN"/>
+ 		</NJTCOMMConfig>
+</NJT2Config>
+
+<!--
+   NJT2Config "test02"
+   (An example with two NJTCOMM connection pairs each with one interlocking)
+-->
+
+<NJT2Config ConfigName="test02">
+ 		<GIPConnection Url="localhost" Port="23001"></GIPConnection>
+ 		<NJTInitTimeout>15</NJTInitTimeout>
+ 		<NJTConnTimeout>10</NJTConnTimeout>
+ 		<NJTCOMMConfig Name="GRAW" StatusRequestType="Both">
+  		  <NJTConnection Url="localhost" Port="23002"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="23003"></COMMConnection>
+ 		  <Interlocking Name="GRI"/>
+ 		</NJTCOMMConfig>
+ 		<NJTCOMMConfig Name="BERGEN" StatusRequestType="Both">
+  		  <NJTConnection Url="localhost" Port="23004"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="23005"></COMMConnection>
+ 		  <Interlocking Name="BER"/>
+ 		</NJTCOMMConfig>
+</NJT2Config>
+
+<!--
+   NJT2Config "test03"
+   (An example with multiple NJTCOMM connection pairs, 
+   each with multiple interlockings)
+-->
+
+<NJT2Config ConfigName="test03">
+ 		<GIPConnection Url="macro" Port="24001"></GIPConnection>
+ 		<NJTInitTimeout>15</NJTInitTimeout>
+ 		<NJTConnTimeout>10</NJTConnTimeout>
+ 		<NJTCOMMConfig Name="GRAWBERHUD" StatusRequestType="Both">
+ 		  <NJTConnection Url="localhost" Port="24002"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="24003"></COMMConnection>
+ 		  <Interlocking Name="GRI"/>
+ 		  <Interlocking Name="BER"/>
+ 		  <Interlocking Name="HUD"/>
+ 		</NJTCOMMConfig>
+ 		<NJTCOMMConfig Name="PELEMP" StatusRequestType="Both">
+ 		  <NJTConnection Url="localhost" Port="25002"></NJTConnection>
+ 		  <COMMConnection Url="localhost" Port="25003"></COMMConnection>
+ 		  <Interlocking Name="PEL"/>
+ 		  <Interlocking Name="EMP"/>
+ 		</NJTCOMMConfig>
+</NJT2Config>
+
+</NJT2Configurations>
+
+</Connections>

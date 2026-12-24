@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema targetNamespace="http://www.amtrak.com/schema/2006/01/01" 
+           xmlns:ota="http://www.opentravel.org/OTA/2003/05" 
+           xmlns="http://www.amtrak.com/schema/2006/01/01" 
+           xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" version="1.000">
+   <xs:import namespace="http://www.opentravel.org/OTA/2003/05" schemaLocation="OTA_CommonTypes.xsd"/>
+   <xs:import namespace="http://www.opentravel.org/OTA/2003/05" schemaLocation="OTA_SimpleTypes.xsd"/>
+   <xs:element name="TrainInfoRS">
+      <xs:annotation>
+         <xs:documentation xml:lang="en">Response to a Train Details request</xs:documentation>
+      </xs:annotation>
+      <xs:complexType>
+         <xs:choice>
+            <xs:sequence>
+               <xs:element name="Success" type="ota:SuccessType"/>
+               <xs:element name="Warnings" type="ota:WarningsType" minOccurs="0"/>
+               <xs:element name="TrainDetails">
+                  <xs:complexType>
+                     <xs:sequence>
+                        <xs:element name="TrainDetail" maxOccurs="unbounded">
+                           <xs:complexType>
+                              <xs:sequence>
+                                 <xs:element name="Services" minOccurs="0">
+                                    <xs:annotation>
+                                       <xs:documentation>Train Services available</xs:documentation>
+                                    </xs:annotation>
+                                    <xs:complexType>
+                                       <xs:sequence>
+                                          <xs:element name="TrainSegment" maxOccurs="99">
+                                             <xs:annotation>
+                                                <xs:documentation>Segments for which services are available</xs:documentation>
+                                             </xs:annotation>
+                                             <xs:complexType>
+                                                <xs:sequence>
+                                                   <xs:element name="OriginLocation" type="ota:LocationType">
+                                                      <xs:annotation>
+                                                         <xs:documentation>Origin station code</xs:documentation>
+                                                      </xs:annotation>
+                                                   </xs:element>
+                                                   <xs:element name="DestinationLocation" type="ota:LocationType">
+                                                      <xs:annotation>
+                                                         <xs:documentation>Destination station </xs:documentation>
+                                                      </xs:annotation>
+                                                   </xs:element>
+                                                   <xs:element name="Amenities">
+                                                      <xs:annotation>
+                                                         <xs:documentation>Ameniities available between segments</xs:documentation>
+                                                      </xs:annotation>
+                                                      <xs:complexType>
+                                                         <xs:sequence>
+                                                            <xs:element name="Amenity" maxOccurs="99">
+                                                               <xs:complexType>
+                                                                  <xs:attributeGroup ref="ota:CodeListGroup"/>
+                                                               </xs:complexType>
+                                                            </xs:element>
+                                                         </xs:sequence>
+                                                      </xs:complexType>
+                                                   </xs:element>
+                                                </xs:sequence>
+                                             </xs:complexType>
+                                          </xs:element>
+                                          <xs:element name="BaggageServiceStations" minOccurs="0">
+                                             <xs:annotation>
+                                                <xs:documentation>Stations on route this train that provide baggage handling services</xs:documentation>
+                                             </xs:annotation>
+                                             <xs:complexType>
+                                                <xs:sequence>
+                                                   <xs:element name="Location" type="ota:LocationType" maxOccurs="unbounded"/>
+                                                </xs:sequence>
+                                             </xs:complexType>
+                                          </xs:element>
+                                       </xs:sequence>
+                                    </xs:complexType>
+                                 </xs:element>
+                                 <xs:element name="Consist" minOccurs="0">
+                                    <xs:annotation>
+                                       <xs:documentation>Train consist information</xs:documentation>
+                                    </xs:annotation>
+                                    <xs:complexType>
+                                       <xs:sequence>
+                                          <xs:element name="Message" type="xs:string" minOccurs="0"/>
+                                          <xs:element name="TrainUnits" minOccurs="0">
+                                             <xs:annotation>
+                                                <xs:documentation>Details of the cars and locomotives on the train</xs:documentation>
+                                             </xs:annotation>
+                                             <xs:complexType>
+                                                <xs:sequence>
+                                                   <xs:element name="TrainUnit" maxOccurs="unbounded">
+                                                      <xs:complexType>
+                                                         <xs:sequence>
+                                                            <xs:element name="OriginLocation" type="ota:LocationType" minOccurs="0"/>
+                                                            <xs:element name="DestinationLocation" type="ota:LocationType" minOccurs="0"/>
+                                                            <xs:element name="RequestedEquipment" minOccurs="0">
+                                                               <xs:complexType>
+                                                                  <xs:attributeGroup ref="RailEquipmentAttributes"/>
+                                                               </xs:complexType>
+                                                            </xs:element>
+                                                            <xs:element name="ActualEquipment" minOccurs="0">
+                                                               <xs:complexType>
+                                                                  <xs:sequence>
+                                                                     <xs:element name="Position" minOccurs="0">
+                                                                        <xs:annotation>
+                                                                           <xs:documentation>The train number to which the car is being moved to or the city where the car resides</xs:documentation>
+                                                                        </xs:annotation>
+                                                                        <xs:complexType>
+                                                                           <xs:choice>
+                                                                              <xs:element name="TrainNumber" type="ota:StringLength1to8"/>
+                                                                              <xs:element name="Location" type="ota:LocationType"/>
+                                                                           </xs:choice>
+                                                                           <xs:attribute name="MoveDate" type="xs:date" use="optional">
+                                                                              <xs:annotation>
+                                                                                 <xs:documentation>The date when the car was moved to another train or placed in the city</xs:documentation>
+                                                                              </xs:annotation>
+                                                                           </xs:attribute>
+                                                                        </xs:complexType>
+                                                                     </xs:element>
+                                                                  </xs:sequence>
+                                                                  <xs:attributeGroup ref="RailEquipmentAttributes"/>
+                                                               </xs:complexType>
+                                                            </xs:element>
+                                                            <xs:element name="Description" type="xs:string" minOccurs="0"/>
+                                                         </xs:sequence>
+                                                         <xs:attributeGroup ref="TrainUnitAttributes"/>
+                                                      </xs:complexType>
+                                                   </xs:element>
+                                                </xs:sequence>
+                                             </xs:complexType>
+                                          </xs:element>
+                                       </xs:sequence>
+                                    </xs:complexType>
+                                 </xs:element>
+                              </xs:sequence>
+                              <xs:attribute name="TrainNumber" type="ota:StringLength1to8" use="required"/>
+                              <xs:attribute name="Name" type="ota:StringLength1to128" use="optional"/>
+                           </xs:complexType>
+                        </xs:element>
+                     </xs:sequence>
+                  </xs:complexType>
+               </xs:element>
+               <xs:element ref="ota:TPA_Extensions" minOccurs="0"/>
+            </xs:sequence>
+            <xs:element name="Errors" type="ota:ErrorsType"/>
+         </xs:choice>
+         <xs:attributeGroup ref="ota:OTA_PayloadStdAttributes"/>
+      </xs:complexType>
+   </xs:element>
+   <xs:simpleType name="CarNumberType">
+      <xs:restriction base="xs:positiveInteger"/>
+   </xs:simpleType>
+   <xs:attributeGroup name="TrainUnitAttributes">
+      <xs:annotation>
+         <xs:documentation>Contains the attributes that define a single rail car</xs:documentation>
+      </xs:annotation>
+      <xs:attribute name="UnitNumber" type="xs:positiveInteger" use="optional"/>
+      <xs:attribute name="RequirementNumber" type="ota:StringLength1to8" use="optional"/>
+      <xs:attribute name="PositionNumber" type="ota:StringLength1to8" use="optional"/>
+      <xs:attribute name="UnitLineNumber" type="xs:positiveInteger" use="optional"/>
+      <xs:attribute name="ConditionCode" type="ota:StringLength1to8" use="optional"/>
+   </xs:attributeGroup>
+   <xs:attributeGroup name="RailEquipmentAttributes">
+      <xs:annotation>
+         <xs:documentation>Rail car equipment type and description</xs:documentation>
+      </xs:annotation>
+      <xs:attribute name="Type" type="ota:StringLength1to8" use="optional"/>
+      <xs:attribute name="Description" type="ota:ShortDescriptionType" use="optional"/>
+   </xs:attributeGroup>
+</xs:schema>

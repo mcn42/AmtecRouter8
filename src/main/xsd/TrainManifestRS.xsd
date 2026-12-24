@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XML Spy v4.3 U (http://www.xmlspy.com) by Sunil (National Railroad Passenger Corp) -->
+<xs:schema targetNamespace="http://www.amtrak.com/schema/2009/01/01" xmlns:ct="http://www.amtrak.com/schema/2006/01/01" xmlns:ota="http://www.opentravel.org/OTA/2003/05" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://www.amtrak.com/schema/2009/01/01" elementFormDefault="qualified" version="1.000">
+	<xs:import namespace="http://www.opentravel.org/OTA/2003/05" schemaLocation="OTA_RailCommonTypes.xsd"/>
+	<xs:import namespace="http://www.amtrak.com/schema/2006/01/01" schemaLocation="CommonTypes.xsd"/>
+	<xs:import namespace="http://www.opentravel.org/OTA/2003/05" schemaLocation="OTA_CommonTypes.xsd"/>
+	<xs:element name="TrainManifestRS">
+		<xs:complexType>
+			<xs:choice>
+				<xs:sequence>
+					<xs:element name="Success" type="ota:SuccessType"/>
+					<xs:element name="Warnings" type="ota:WarningsType" minOccurs="0"/>
+					<xs:choice>
+						<xs:element name="CrewManifest">
+							<xs:complexType>
+								<xs:sequence>
+									<xs:element name="CrewMember" maxOccurs="99">
+										<xs:complexType>
+											<xs:sequence>
+												<xs:element name="MemberName">
+													<xs:complexType>
+														<xs:complexContent>
+															<xs:extension base="ota:PersonNameType"/>
+														</xs:complexContent>
+													</xs:complexType>
+												</xs:element>
+												<xs:element name="Location">
+													<xs:complexType>
+														<xs:sequence>
+															<xs:element name="SignUpLocation" type="ota:LocationType"/>
+															<xs:element name="SignOffLocation" type="ota:LocationType"/>
+														</xs:sequence>
+														<xs:attribute name="SignUpDateTime" type="xs:dateTime" use="required"/>
+													</xs:complexType>
+												</xs:element>
+											</xs:sequence>
+											<xs:attribute name="CraftCode" type="ota:AlphaLength1" use="required"/>
+										</xs:complexType>
+									</xs:element>
+								</xs:sequence>
+								<xs:attribute name="TrainNumber" type="ota:StringLength1to8" use="required"/>
+								<xs:attribute name="CrewType" type="ct:TrainCrewType" use="required"/>
+							</xs:complexType>
+						</xs:element>
+					</xs:choice>
+					<xs:element ref="ota:TPA_Extensions" minOccurs="0"/>
+				</xs:sequence>
+				<xs:element name="Errors" type="ota:ErrorsType"/>
+			</xs:choice>
+			<xs:attributeGroup ref="ota:OTA_PayloadStdAttributes"/>
+		</xs:complexType>
+	</xs:element>
+</xs:schema>

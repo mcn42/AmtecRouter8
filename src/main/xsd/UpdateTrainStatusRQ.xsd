@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XML Spy v4.0.1 U (http://www.xmlspy.com) by Rick Lee (National Railroad Passenger Corp) -->
+<xs:schema targetNamespace="http://www.amtrak.com/schema/2006/01/01" 
+           xmlns:ota="http://www.opentravel.org/OTA/2003/05" 
+           xmlns:xs="http://www.w3.org/2001/XMLSchema" 
+           xmlns="http://www.amtrak.com/schema/2006/01/01" elementFormDefault="qualified" version="1.000">
+	<xs:import namespace="http://www.opentravel.org/OTA/2003/05" schemaLocation="OTA_CommonTypes.xsd"/>
+	<xs:import namespace="http://www.opentravel.org/OTA/2003/05" schemaLocation="OTA_SimpleTypes.xsd"/>
+	<xs:include schemaLocation="CommonTypes.xsd"/>
+	<xs:element name="UpdateTrainStatusRQ">
+		<xs:annotation>
+			<xs:documentation>The TrainStatusUpdate Request message us used to request an update for a specific train. The Arrival and Departure status of the train can be updated. The train can also be requested to be deleted. The request includes: 
+- Train Number 
+- StationCode 
+- PassingDate 
+- Status Info</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="POS" type="ota:POS_Type" minOccurs="0"/>
+				<xs:element name="TrainStatusInfo">
+					<xs:annotation>
+						<xs:documentation>Contains the info for updating the status of the train. If the UpdateType is Delete then then Status element is not present. If the Update type is Modify then atleast one of the following must be updated: Arrival Status, Departure Status, Remarks.</xs:documentation>
+					</xs:annotation>
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="Station" type="ota:LocationType"/>
+							<xs:element name="Status" minOccurs="0">
+								<xs:complexType>
+									<xs:sequence>
+										<xs:element name="Arrival" minOccurs="0">
+											<xs:complexType>
+												<xs:simpleContent>
+													<xs:extension base="TrainStatusType"/>
+												</xs:simpleContent>
+											</xs:complexType>
+										</xs:element>
+										<xs:element name="Departure" minOccurs="0">
+											<xs:complexType>
+												<xs:simpleContent>
+													<xs:extension base="TrainStatusType"/>
+												</xs:simpleContent>
+											</xs:complexType>
+										</xs:element>
+										<xs:element name="Remarks" type="xs:string" minOccurs="0"/>
+									</xs:sequence>
+								</xs:complexType>
+							</xs:element>
+							<xs:element ref="ota:TPA_Extensions" minOccurs="0"/>
+						</xs:sequence>
+						<xs:attribute name="UpdateType" type="TrainStatusUpdateType" use="required"/>
+						<xs:attribute name="TrainNumber" type="ota:StringLength1to8" use="required"/>
+						<xs:attribute name="PassingDate" type="xs:date" use="required"/>
+						<xs:attribute name="ScheduleDate" type="xs:date" use="optional"/>
+					</xs:complexType>
+				</xs:element>
+				<xs:element ref="ota:TPA_Extensions" minOccurs="0"/>
+			</xs:sequence>
+			<xs:attributeGroup ref="ota:OTA_PayloadStdAttributes"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:simpleType name="TrainStatusUpdateType">
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="Delete"/>
+			<xs:enumeration value="Modify"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="TrainStatusType">
+		<xs:simpleContent>
+			<xs:extension base="xs:time">
+				<xs:attribute name="Type">
+					<xs:simpleType>
+						<xs:restriction base="xs:string">
+							<xs:enumeration value="EstimatedTime"/>
+							<xs:enumeration value="PostedTime"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+</xs:schema>
